@@ -2,128 +2,163 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leituras - Registro de Livros</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#050608;--card:#121418;--card2:#1a1e24;--line:#2a2e35;--text:#fff;--muted:#c9ced6;--cyan:#00e5ff;--green:#00ff9d;--red:#ff5c7a;--radius:20px}
-body{background:#000;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
-.phone{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative;box-shadow:0 0 60px rgba(0,229,255,.12)}
-@media(min-width:500px){body{padding:24px 12px}.phone{min-height:calc(100vh - 48px);border:1px solid #222;border-radius:38px;overflow:hidden}}
-.status{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 6px;font-size:14px;font-weight:700;letter-spacing:.02em}
-.status span:last-child{font-weight:400;opacity:.9}
-header{padding:14px 20px 10px;border-bottom:1px solid var(--line)}
-header h1{font-size:28px;letter-spacing:.06em;line-height:1}
-header h1 b{color:var(--cyan)}
-header p{color:var(--muted);font-size:16px;margin-top:6px;line-height:1.4}
-.stats{display:flex;gap:10px;padding:14px 20px 0}
-.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
-.stat strong{font-size:26px;display:block;color:var(--cyan)}
-.stat span{font-size:14px;color:var(--muted)}
-main{flex:1;padding:16px 20px 110px;overflow-y:auto}
-.toolbar{display:flex;gap:10px;margin-bottom:14px}
-.search{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;display:flex;align-items:center}
-.search input{width:100%;background:transparent;border:0;outline:0;color:#fff;font-size:17px;padding:15px 0}
-.search input::placeholder{color:#8b929e}
-select{background:var(--card);color:#fff;border:1px solid var(--line);border-radius:14px;font-size:16px;padding:0 10px;min-height:52px}
-.btn{border:0;cursor:pointer;font-weight:800;font-size:17px;border-radius:16px;min-height:54px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
-.btn-primary{background:var(--cyan);color:#031418}
-.btn-green{background:var(--green);color:#03150c}
-.btn-ghost{background:var(--card2);color:#fff;border:1px solid var(--line)}
+body{background:#050608;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+a{color:inherit}
+.topbar{background:#0a0c0f;border-bottom:1px solid #2a2e35;position:sticky;top:0;z-index:10}
+.topbar-in{max-width:1100px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.topbar h1{font-size:30px;letter-spacing:.06em} .topbar h1 b{color:#00e5ff}
+.topbar p{color:#c9ced6;font-size:16px;margin-top:4px}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 20px 40px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.stat{background:#121418;border:1px solid #2a2e35;border-radius:18px;padding:18px;text-align:center}
+.stat strong{font-size:32px;color:#00e5ff;display:block} .stat span{color:#c9ced6;font-size:16px}
+.btn{border:0;cursor:pointer;font-weight:800;font-size:18px;border-radius:16px;min-height:56px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:#00e5ff;color:#031418;width:100%}
+.btn-green{background:#00ff9d;color:#03150c}
+.btn-ghost{background:#1a1e24;color:#fff;border:1px solid #2a2e35}
 .btn-danger{background:#2a1218;color:#ffb3c2;border:1px solid #4a1e29}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
-.card h2{font-size:21px;line-height:1.3;margin-bottom:10px;word-break:break-word}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chip{background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;font-size:14px;font-weight:700;padding:7px 10px;border-radius:999px;max-width:100%;word-break:break-word}
+.toolbar{display:flex;gap:10px;margin:18px 0}
+.search{flex:1;background:#121418;border:1px solid #2a2e35;border-radius:14px;display:flex;align-items:center;padding:0 14px}
+.search input{width:100%;background:transparent;border:0;outline:0;color:#fff;font-size:18px;padding:16px 0}
+.search input::placeholder{color:#8b929e}
+select{background:#121418;color:#fff;border:1px solid #2a2e35;border-radius:14px;font-size:17px;padding:0 12px;min-height:56px}
+/* LISTA COMO LINKS */
+.list{border:1px solid #2a2e35;border-radius:20px;overflow:hidden;background:#121418}
+.link-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #2a2e35;color:#fff;padding:20px;cursor:pointer;font-size:19px}
+.link-row:last-child{border-bottom:0}
+.link-row:hover,.link-row:active{background:#1a2a2e}
+.link-row .num{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+.link-row .meta{flex:1;min-width:0}
+.link-row .title{font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link-row .sub{color:#c9ced6;font-size:15px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link-row .arrow{color:#00e5ff;font-size:24px}
+.empty{text-align:center;padding:40px 10px;color:#c9ced6;font-size:18px;line-height:1.5}
+/* DETALHE */
+.detail{background:#121418;border:1px solid #2a2e35;border-radius:22px;padding:26px}
+.detail h2{font-size:30px;line-height:1.25;margin-bottom:16px;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.chip{background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;font-size:16px;font-weight:700;padding:9px 13px;border-radius:999px}
 .chip.green{background:#0a2a1d;border-color:#145c3d;color:#a8ffd8}
-.notes{color:var(--muted);font-size:17px;line-height:1.6;white-space:pre-wrap;word-break:break-word;background:#0b0d10;border:1px solid var(--line);border-radius:12px;padding:12px}
-.actions{display:flex;gap:10px;margin-top:14px}
-.actions .btn{flex:1;min-height:48px;font-size:16px}
-.empty{text-align:center;padding:36px 10px;color:var(--muted)}
-.empty div{font-size:48px;margin-bottom:12px}
-.empty p{font-size:17px;line-height:1.5}
-label{display:block;font-size:16px;font-weight:800;margin:18px 0 8px}
-label small{color:var(--muted);font-weight:400;float:right;font-size:14px}
-input,textarea{width:100%;background:#0b0d10;border:1px solid var(--line);border-radius:14px;color:#fff;font-size:18px;padding:16px;outline:0}
-input:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.18)}
-textarea{min-height:140px;resize:vertical;line-height:1.5}
-.hint{color:var(--muted);font-size:14px;margin-top:6px}
-.form-actions{display:flex;gap:10px;margin-top:22px}
-.form-actions .btn{flex:1}
+.notes{color:#e8ecf0;font-size:19px;line-height:1.7;white-space:pre-wrap;word-break:break-word;background:#0b0d10;border:1px solid #2a2e35;border-radius:14px;padding:18px}
+.detail-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.detail-actions .btn{flex:1;min-width:160px}
+/* FORM */
+label{display:block;font-size:17px;font-weight:800;margin:20px 0 8px} label small{color:#c9ced6;font-weight:400;float:right}
+input,textarea{width:100%;background:#0b0d10;border:1px solid #2a2e35;border-radius:14px;color:#fff;font-size:19px;padding:17px;outline:0}
+input:focus,textarea:focus{border-color:#00e5ff;box-shadow:0 0 0 3px rgba(0,229,255,.18)}
+textarea{min-height:160px;resize:vertical;line-height:1.6}
+.hint{color:#c9ced6;font-size:15px;margin-top:8px;line-height:1.5}
+.form-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap} .form-actions .btn{flex:1;min-width:160px}
+.card{background:#121418;border:1px solid #2a2e35;border-radius:20px;padding:22px}
 .hidden{display:none!important}
-.bottom{position:absolute;left:0;right:0;bottom:0;background:#0a0c0f;border-top:1px solid var(--line);display:flex;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
-.tab{flex:1;background:transparent;border:0;color:var(--muted);font-size:14px;font-weight:800;padding:10px 4px;border-radius:12px;cursor:pointer}
-.tab.active{background:#12262b;color:var(--cyan)}
-.tab span{display:block;font-size:22px;line-height:1;margin-bottom:4px}
-.toast{position:absolute;left:20px;right:20px;bottom:92px;background:var(--green);color:#03150c;font-weight:800;text-align:center;padding:14px;border-radius:14px;display:none;z-index:10}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#00ff9d;color:#03150c;font-weight:800;padding:15px 22px;border-radius:14px;display:none;z-index:50;font-size:17px;max-width:90%;text-align:center}
 .toast.show{display:block}
-.top-actions{display:flex;gap:10px;margin-top:14px}
-.top-actions .btn{flex:1}
+.note-code{background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin-top:16px}
+/* DESKTOP: usa a tela toda */
+@media(min-width:900px){
+  .topbar h1{font-size:34px}
+  .wrap{padding:28px 24px 50px}
+  .list{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .link-row{border-right:1px solid #2a2e35}
+  .link-row:nth-child(2n){border-right:0}
+  .detail h2{font-size:34px}
+  .btn-primary{max-width:420px}
+}
+/* SMARTPHONE */
+@media(max-width:600px){
+  .topbar-in{padding:14px 16px}
+  .topbar h1{font-size:26px}
+  .wrap{padding:16px 16px 28px}
+  .toolbar{flex-direction:column}
+  select{width:100%}
+  .link-row{padding:18px 14px}
+  .link-row .title{font-size:19px;white-space:normal}
+  .link-row .sub{white-space:normal}
+  .detail{padding:18px}
+  .detail-actions .btn,.form-actions .btn{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
-<div class="phone">
-  <div class="status"><span id="clock">09:41</span><span>●●● 📶 🔋 87%</span></div>
-  <header><h1>LEITURAS<b>.</b></h1><p>Registre seus livros, capítulos e anotações.</p></header>
-  <div class="stats"><div class="stat"><strong id="total">0</strong><span>registros</span></div><div class="stat"><strong id="totalLivros">0</strong><span>livros</span></div></div>
+<div class="topbar"><div class="topbar-in"><div><h1>LEITURAS<b>.</b></h1><p>Registre seus livros, capítulos e anotações.</p></div><div style="text-align:right"><strong id="totalTop" style="font-size:22px;color:#00e5ff">0</strong><div style="color:#c9ced6;font-size:14px">registros no código</div></div></div></div>
+<div class="wrap">
+  <!-- LISTA -->
+  <section id="view-list">
+    <button class="btn btn-primary" onclick="showForm()">＋ Novo Registro</button>
+    <div class="toolbar"><div class="search"><input id="q" placeholder="Buscar por livro, capítulo..." oninput="render()"></div><select id="ord" onchange="render()"><option value="recente">Mais recente</option><option value="nome">Nome A-Z</option></select></div>
+    <div class="list" id="list"></div>
+    <div id="empty" class="empty hidden">📚<br><br>Nenhum registro ainda.<br>Toque em <b>Novo Registro</b> para criar o primeiro bloco.</div>
+    <div class="note-code">💾 <b>Armazenamento: dentro do próprio código.</b> Os dados ficam na lista <code>DADOS</code> dentro deste arquivo HTML. Nada vai para o navegador (sem localStorage). Para guardar para sempre, depois de editar, toque em <b>“Baixar versão atualizada”</b> — ele baixa um novo arquivo HTML já com seus dados dentro do código.</div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:14px" onclick="downloadUpdated()">⬇️ Baixar versão atualizada (com dados no código)</button>
+  </section>
 
-  <main>
-    <!-- LISTA -->
-    <section id="view-list">
-      <div class="top-actions"><button class="btn btn-primary" onclick="showForm()">＋ Novo Registro</button></div>
-      <div class="toolbar" style="margin-top:14px"><div class="search"><input id="q" placeholder="Buscar por livro, capítulo..." oninput="render()"></div><select id="ord" onchange="render()"><option value="recente">Mais recente</option><option value="nome">Nome A-Z</option></select></div>
-      <div id="list"></div>
-      <div id="empty" class="empty hidden"><div>📚</div><p>Nenhum registro ainda.<br>Toque em <b>Novo Registro</b> para começar.</p></div>
-    </section>
+  <!-- DETALHE -->
+  <section id="view-detail" class="hidden">
+    <button class="btn btn-ghost" style="margin-bottom:16px" onclick="showList()">← Voltar para a lista</button>
+    <div class="detail"><h2 id="d-nome"></h2><div class="chips" id="d-chips"></div><div class="notes" id="d-notas"></div>
+    <div class="detail-actions"><button class="btn btn-ghost" onclick="editCurrent()">✏️ Alterar</button><button class="btn btn-danger" onclick="delCurrent()">🗑️ Excluir</button><button class="btn btn-primary" onclick="showList()">📋 Ver lista</button></div></div>
+  </section>
 
-    <!-- FORM -->
-    <section id="view-form" class="hidden">
-      <h2 id="formTitle" style="font-size:24px">Novo Registro</h2>
-      <label>Nome do livro * <small><span id="c1">0</span>/200</small></label>
-      <input id="f-nome" maxlength="200" placeholder="Ex: Bíblia Sagrada" oninput="count()">
-      <label>Data da leitura <small><span id="c2">0</span>/100</small></label>
-      <input id="f-data" maxlength="100" placeholder="Ex: 15/12/2026 ou 2026-12-15" oninput="count()">
-      <label>Capítulo <small><span id="c3">0</span>/200</small></label>
-      <input id="f-cap" maxlength="200" placeholder="Ex: João 3, Capítulo 5..." oninput="count()">
-      <label>Dados adicionais <small><span id="c4">0</span>/2000</small></label>
-      <textarea id="f-notas" maxlength="2000" placeholder="Versículos, resumo, o que aprendeu, ideias..." oninput="count()"></textarea>
-      <p class="hint">Todos os campos aceitam qualquer tipo de texto. Só o nome do livro é obrigatório.</p>
-      <div class="form-actions"><button class="btn btn-ghost" onclick="showList()">Cancelar</button><button class="btn btn-green" onclick="save()">💾 Salvar</button></div>
-      <button class="btn btn-danger hidden" id="btnDel" style="margin-top:10px" onclick="delCurrent()">🗑️ Excluir este registro</button>
-    </section>
-
-    <!-- BUSCA INFO -->
-    <section id="view-search" class="hidden">
-      <h2 style="font-size:24px;margin-bottom:8px">Buscar</h2>
-      <p style="color:#c9ced6;font-size:17px;line-height:1.5">Use a busca na tela inicial para filtrar por livro, capítulo ou anotações.</p>
-      <button class="btn btn-primary" style="margin-top:18px" onclick="go('list')">Ir para a lista</button>
-    </section>
-  </main>
-
-  <div class="toast" id="toast">Salvo com sucesso!</div>
-  <nav class="bottom">
-    <button class="tab active" id="tab-list" onclick="go('list')"><span>🏠</span>Início</button>
-    <button class="tab" id="tab-form" onclick="showForm()"><span>＋</span>Novo</button>
-    <button class="tab" id="tab-search" onclick="go('search')"><span>🔍</span>Buscar</button>
-  </nav>
+  <!-- FORM -->
+  <section id="view-form" class="hidden"><div class="card">
+    <h2 id="formTitle" style="font-size:26px">Novo Registro</h2>
+    <label>Nome do livro * <small><span id="c1">0</span>/200</small></label><input id="f-nome" maxlength="200" placeholder="Ex: Bíblia Sagrada" oninput="count()">
+    <label>Data da leitura <small><span id="c2">0</span>/100</small></label><input id="f-data" maxlength="100" placeholder="Ex: 15/12/2026" oninput="count()">
+    <label>Capítulo <small><span id="c3">0</span>/200</small></label><input id="f-cap" maxlength="200" placeholder="Ex: João 3, Capítulo 5..." oninput="count()">
+    <label>Dados adicionais <small><span id="c4">0</span>/2000</small></label><textarea id="f-notas" maxlength="2000" placeholder="Versículos, resumo, o que aprendeu..." oninput="count()"></textarea>
+    <p class="hint">Todos os campos aceitam qualquer tipo de texto. Só o nome do livro é obrigatório.</p>
+    <div class="form-actions"><button class="btn btn-ghost" onclick="backFromForm()">Cancelar</button><button class="btn btn-green" onclick="save()">💾 Salvar no código</button></div>
+  </div></section>
 </div>
+<div class="toast" id="toast"></div>
 <script>
-let dados = [
-  {id:1,nome:"Bíblia Sagrada",data:"15/12/2026",cap:"João 3",notas:"Ensinar, repreender, corrigir, instruir em justiça."},
-  {id:2,nome:"Exemplo - Livro de Treino",data:"14/12/2026",cap:"Capítulo 1",notas:"Exemplo que já vem dentro do código. Você pode editar ou excluir."}
+// ============================================================
+// DADOS ARMAZENADOS DENTRO DO PRÓPRIO CÓDIGO
+// Para adicionar manualmente, copie um bloco { ... }, abaixo.
+// Nenhum dado vai para localStorage / navegador.
+// ============================================================
+const DADOS = [
+  {id: 1, nome: "Bíblia Sagrada", data: "15/12/2026", [STRIPPED] 3", notas: "Ensinar, repreender, corrigir, instruir em justiça."},
+  {id: 2, nome: "Exemplo - Livro de Treino", data: "14/12/2026", [STRIPPED] 1", notas: "Este exemplo já vem dentro do código. Toque nele para abrir, depois Alterar ou Excluir."}
 ];
+let dados = DADOS;
+let currentId = null;
 let editId = null;
-try{ const s = localStorage.getItem('leituras_app'); if(s) dados = JSON.parse(s); }catch(e){}
-function persist(){ try{ localStorage.setItem('leituras_app', JSON.stringify(dados)); }catch(e){} }
-function go(v){
-  document.getElementById('view-list').classList.toggle('hidden', v!=='list');
-  document.getElementById('view-form').classList.toggle('hidden', v!=='form');
-  document.getElementById('view-search').classList.toggle('hidden', v!=='search');
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  const m={list:'tab-list',form:'tab-form',search:'tab-search'}; document.getElementById(m[v]).classList.add('active');
-  if(v==='list') render();
+let cameFromDetail = false;
+
+function show(view){
+  ['view-list','view-detail','view-form'].forEach(id=>document.getElementById(id).classList.toggle('hidden', id!=='view-'+view));
+  if(view==='list') render();
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-function showList(){ go('list'); }
+function showList(){ show('list'); }
+function backFromForm(){ if(cameFromDetail && currentId!=null) openDetail(currentId); else showList(); }
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function render(){
+  const q=(document.getElementById('q').value||'').toLowerCase();
+  const ord=document.getElementById('ord').value;
+  let list=dados.filter(r=>(r.nome+' '+r.data+' '+r.cap+' '+r.notas).toLowerCase().includes(q));
+  if(ord==='nome') list=[...list].sort((a,b)=>a.nome.localeCompare(b.nome));
+  document.getElementById('totalTop').textContent=dados.length;
+  document.getElementById('empty').classList.toggle('hidden', list.length!==0);
+  document.getElementById('list').innerHTML=list.map((r,i)=>`
+    <button class="link-row" onclick="openDetail(${r.id})">
+      <span class="num">${i+1}</span>
+      <span class="meta"><span class="title">${esc(r.nome)}</span><span class="sub">${esc(r.data||'Sem data')}${r.cap?' • '+esc(r.cap):''} — toque para abrir</span></span>
+      <span class="arrow">›</span>
+    </button>`).join('');
+}
+function openDetail(id){
+  currentId=id; const r=dados.find(x=>x.id===id); if(!r) return showList();
+  document.getElementById('d-nome').textContent=r.nome;
+  document.getElementById('d-chips').innerHTML=(r.data?`<span class="chip">📅 ${esc(r.data)}</span>`:'')+(r.cap?`<span class="chip green">📖 ${esc(r.cap)}</span>`:'')||'<span class="chip">Sem data / capítulo</span>';
+  document.getElementById('d-notas').textContent=r.notas||'Sem dados adicionais.';
+  show('detail');
+}
 function count(){
   document.getElementById('c1').textContent=document.getElementById('f-nome').value.length;
   document.getElementById('c2').textContent=document.getElementById('f-data').value.length;
@@ -131,46 +166,41 @@ function count(){
   document.getElementById('c4').textContent=document.getElementById('f-notas').value.length;
 }
 function showForm(id){
-  editId = id || null;
-  document.getElementById('formTitle').textContent = id ? 'Editar Registro' : 'Novo Registro';
-  document.getElementById('btnDel').classList.toggle('hidden', !id);
-  const r = id ? dados.find(x=>x.id===id) : null;
-  document.getElementById('f-nome').value = r?r.nome:'';
-  document.getElementById('f-data').value = r?r.data:'';
-  document.getElementById('f-cap').value = r?r.cap:'';
-  document.getElementById('f-notas').value = r?r.notas:'';
-  count(); go('form');
-  document.getElementById('f-nome').focus();
+  editId=id||null; cameFromDetail = !!id && currentId===id;
+  document.getElementById('formTitle').textContent=id?'Alterar Registro':'Novo Registro';
+  const r=id?dados.find(x=>x.id===id):null;
+  document.getElementById('f-nome').value=r?r.nome:'';
+  document.getElementById('f-data').value=r?r.data:[STRIPPED]
+  document.getElementById('f-cap').value=r?r.cap:'';
+  document.getElementById('f-notas').value=r?r.notas:'';
+  count(); show('form'); document.getElementById('f-nome').focus();
 }
+function editCurrent(){ if(currentId!=null) showForm(currentId); }
 function save(){
   const nome=document.getElementById('f-nome').value.trim();
-  if(!nome){ alert('Preencha o Nome do livro.'); document.getElementById('f-nome').focus(); return; }
+  if(!nome){ alert('Preencha o Nome do livro.'); return; }
   const obj={nome, data:document.getElementById('f-data').value.trim(), cap:document.getElementById('f-cap').value.trim(), notas:document.getElementById('f-notas').value.trim()};
-  if(editId){ const i=dados.findIndex(x=>x.id===editId); dados[i]={...dados[i],...obj}; }
-  else { dados.unshift({id:Date.now(), ...obj}); }
-  persist(); toast('Salvo com sucesso! ✅'); go('list');
+  if(editId){ const i=dados.findIndex(x=>x.id===editId); dados[i]={...dados[i],...obj}; currentId=editId; }
+  else { const nid=Date.now(); dados.unshift({id:nid,...obj}); currentId=nid; }
+  toast('Salvo no código desta sessão ✅ — use “Baixar versão atualizada” para guardar para sempre.');
+  openDetail(currentId);
 }
-function delCurrent(){ if(confirm('Excluir este registro?')){ dados=dados.filter(x=>x.id!==editId); persist(); toast('Registro excluído.'); go('list'); } }
-function delId(id){ if(confirm('Excluir este registro?')){ dados=dados.filter(x=>x.id!==id); persist(); render(); toast('Registro excluído.'); } }
-function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function render(){
-  const q=(document.getElementById('q').value||'').toLowerCase();
-  const ord=document.getElementById('ord').value;
-  let list=dados.filter(r=> (r.nome+' '+r.data+' '+r.cap+' '+r.notas).toLowerCase().includes(q));
-  if(ord==='nome') list=[...list].sort((a,b)=>a.nome.localeCompare(b.nome));
-  document.getElementById('total').textContent=dados.length;
-  document.getElementById('totalLivros').textContent=new Set(dados.map(d=>d.nome.toLowerCase())).size;
-  document.getElementById('empty').classList.toggle('hidden', list.length!==0);
-  document.getElementById('list').innerHTML=list.map(r=>`
-    <article class="card"><h2>${esc(r.nome)}</h2>
-    <div class="chips">${r.data?`<span class="chip">📅 ${esc(r.data)}</span>`:''}${r.cap?`<span class="chip green">📖 ${esc(r.cap)}</span>`:''}</div>
-    ${r.notas?`<div class="notes">${esc(r.notas)}</div>`:'<div class="notes" style="opacity:.6">Sem dados adicionais.</div>'}
-    <div class="actions"><button class="btn btn-ghost" onclick="showForm(${r.id})">✏️ Alterar</button><button class="btn btn-danger" onclick="delId(${r.id})">🗑️ Excluir</button></div>
-    </article>`).join('');
+function delCurrent(){
+  if(!confirm('Excluir este registro?')) return;
+  dados=dados.filter(x=>x.id!==currentId); currentId=null; toast('Registro excluído.'); showList();
 }
-function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
-function tick(){ const d=new Date(); document.getElementById('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
-tick(); setInterval(tick,10000); render();
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200); }
+function downloadUpdated(){
+  let src=document.documentElement.outerHTML;
+  // Substitui o bloco DADOS atual pelos dados atuais, para o novo arquivo já nascer com eles
+  const novo = 'const DADOS = ' + JSON.stringify(dados, null, 2) + ';';
+  src = src.replace(/const DADOS = \[[\s\S]*?\];/, novo);
+  // Remove o script de runtime duplicado? Não: outerHTML já contém tudo, só trocamos DADOS.
+  const blob=new Blob(['<!DOCTYPE html>\n'+src],{type:'text/html'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='leituras-app-arquivo-unico.html'; a.click(); URL.revokeObjectURL(a.href);
+  toast('Novo arquivo baixado com os dados dentro do código ✅');
+}
+render();
 </script>
 </body>
 </html>
