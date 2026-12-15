@@ -6,16 +6,12 @@
 <title>Leituras - Registro de Livros</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#050608;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
-a{color:inherit}
+body{background:#050608;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 .topbar{background:#0a0c0f;border-bottom:1px solid #2a2e35;position:sticky;top:0;z-index:10}
-.topbar-in{max-width:1100px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.topbar h1{font-size:30px;letter-spacing:.06em} .topbar h1 b{color:#00e5ff}
+.topbar-in{max-width:1100px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:32px;letter-spacing:.05em}.topbar h1 b{color:#00e5ff}
 .topbar p{color:#c9ced6;font-size:16px;margin-top:4px}
-.wrap{max-width:1100px;margin:0 auto;padding:22px 20px 40px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
-.stat{background:#121418;border:1px solid #2a2e35;border-radius:18px;padding:18px;text-align:center}
-.stat strong{font-size:32px;color:#00e5ff;display:block} .stat span{color:#c9ced6;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 20px 50px}
 .btn{border:0;cursor:pointer;font-weight:800;font-size:18px;border-radius:16px;min-height:56px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn-primary{background:#00e5ff;color:#031418;width:100%}
 .btn-green{background:#00ff9d;color:#03150c}
@@ -26,190 +22,156 @@ a{color:inherit}
 .search input{width:100%;background:transparent;border:0;outline:0;color:#fff;font-size:18px;padding:16px 0}
 .search input::placeholder{color:#8b929e}
 select{background:#121418;color:#fff;border:1px solid #2a2e35;border-radius:14px;font-size:17px;padding:0 12px;min-height:56px}
-/* LISTA COMO LINKS */
 .list{border:1px solid #2a2e35;border-radius:20px;overflow:hidden;background:#121418}
-.link-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #2a2e35;color:#fff;padding:20px;cursor:pointer;font-size:19px}
-.link-row:last-child{border-bottom:0}
-.link-row:hover,.link-row:active{background:#1a2a2e}
-.link-row .num{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
-.link-row .meta{flex:1;min-width:0}
-.link-row .title{font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #2a2e35;color:#fff;padding:20px;cursor:pointer}
+.link-row:last-child{border-bottom:0}.link-row:hover{background:#1a2a2e}
+.link-row .num{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.link-row .meta{flex:1;min-width:0}.link-row .title{font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .link-row .sub{color:#c9ced6;font-size:15px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.link-row .arrow{color:#00e5ff;font-size:24px}
+.link-row .arrow{color:#00e5ff;font-size:26px}
 .empty{text-align:center;padding:40px 10px;color:#c9ced6;font-size:18px;line-height:1.5}
-/* DETALHE */
 .detail{background:#121418;border:1px solid #2a2e35;border-radius:22px;padding:26px}
 .detail h2{font-size:30px;line-height:1.25;margin-bottom:16px;word-break:break-word}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
 .chip{background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;font-size:16px;font-weight:700;padding:9px 13px;border-radius:999px}
 .chip.green{background:#0a2a1d;border-color:#145c3d;color:#a8ffd8}
 .notes{color:#e8ecf0;font-size:19px;line-height:1.7;white-space:pre-wrap;word-break:break-word;background:#0b0d10;border:1px solid #2a2e35;border-radius:14px;padding:18px}
-.detail-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.detail-actions .btn{flex:1;min-width:160px}
-/* FORM */
-label{display:block;font-size:17px;font-weight:800;margin:20px 0 8px} label small{color:#c9ced6;font-weight:400;float:right}
+.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.actions .btn{flex:1;min-width:160px}
+label{display:block;font-size:17px;font-weight:800;margin:20px 0 8px}label small{color:#c9ced6;font-weight:400;float:right}
 input,textarea{width:100%;background:#0b0d10;border:1px solid #2a2e35;border-radius:14px;color:#fff;font-size:19px;padding:17px;outline:0}
 input:focus,textarea:focus{border-color:#00e5ff;box-shadow:0 0 0 3px rgba(0,229,255,.18)}
 textarea{min-height:160px;resize:vertical;line-height:1.6}
 .hint{color:#c9ced6;font-size:15px;margin-top:8px;line-height:1.5}
-.form-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap} .form-actions .btn{flex:1;min-width:160px}
+.form-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}.form-actions .btn{flex:1;min-width:160px}
 .card{background:#121418;border:1px solid #2a2e35;border-radius:20px;padding:22px}
 .hidden{display:none!important}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#00ff9d;color:#03150c;font-weight:800;padding:15px 22px;border-radius:14px;display:none;z-index:50;font-size:17px;max-width:90%;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#00ff9d;color:#03150c;font-weight:800;padding:15px 22px;border-radius:14px;display:none;z-index:50;font-size:17px;max-width:92%;text-align:center}
 .toast.show{display:block}
-.note-code{background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin-top:16px}
-/* DESKTOP: usa a tela toda */
-@media(min-width:900px){
-  .topbar h1{font-size:34px}
-  .wrap{padding:28px 24px 50px}
-  .list{display:grid;grid-template-columns:1fr 1fr;gap:0}
-  .link-row{border-right:1px solid #2a2e35}
-  .link-row:nth-child(2n){border-right:0}
-  .detail h2{font-size:34px}
-  .btn-primary{max-width:420px}
-}
-/* SMARTPHONE */
-@media(max-width:600px){
-  .topbar-in{padding:14px 16px}
-  .topbar h1{font-size:26px}
-  .wrap{padding:16px 16px 28px}
-  .toolbar{flex-direction:column}
-  select{width:100%}
-  .link-row{padding:18px 14px}
-  .link-row .title{font-size:19px;white-space:normal}
-  .link-row .sub{white-space:normal}
-  .detail{padding:18px}
-  .detail-actions .btn,.form-actions .btn{flex:1 1 100%}
-}
+.note{background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin-top:16px}
+#jsErro{background:#4a1212;color:#fff;padding:14px 16px;border-radius:12px;margin-bottom:16px;font-size:16px}
+@media(min-width:900px){.topbar h1{font-size:34px}.list{display:grid;grid-template-columns:1fr 1fr}.link-row{border-right:1px solid #2a2e35}.link-row:nth-child(2n){border-right:0}.btn-primary{max-width:420px}.detail h2{font-size:34px}}
+@media(max-width:600px){.wrap{padding:16px 16px 28px}.toolbar{flex-direction:column}select{width:100%}.link-row{padding:18px 14px}.link-row .title,.link-row .sub{white-space:normal}.detail{padding:18px}.actions .btn,.form-actions .btn{flex:1 1 100%}}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="topbar-in"><div><h1>LEITURAS<b>.</b></h1><p>Registre seus livros, capítulos e anotações.</p></div><div style="text-align:right"><strong id="totalTop" style="font-size:22px;color:#00e5ff">0</strong><div style="color:#c9ced6;font-size:14px">registros no código</div></div></div></div>
+<div class="topbar"><div class="topbar-in"><div><h1>LEITURAS<b>.</b></h1><p>Registre seus livros, capítulos e anotações.</p></div><div style="text-align:right"><strong id="totalTop" style="font-size:22px;color:#00e5ff">0</strong><div style="color:#c9ced6;font-size:14px">registros salvos</div></div></div></div>
 <div class="wrap">
-  <!-- LISTA -->
-  <section id="view-list">
-    <button type="button" id="btnNovo" class="btn btn-primary">＋ Novo Registro</button>
-    <div class="toolbar"><div class="search"><input id="q" placeholder="Buscar por livro, capítulo..." oninput="render()"></div><select id="ord" onchange="render()"><option value="recente">Mais recente</option><option value="nome">Nome A-Z</option></select></div>
-    <div class="list" id="list"></div>
-    <div id="empty" class="empty hidden">📚<br><br>Nenhum registro ainda.<br>Toque em <b>Novo Registro</b> para criar o primeiro bloco.</div>
-    <div class="note-code">💾 <b>Armazenamento: dentro do próprio código.</b> Os dados ficam na lista <code>DADOS</code> dentro deste arquivo HTML. Nada vai para o navegador (sem localStorage). Para guardar para sempre, depois de editar, toque em <b>“Baixar versão atualizada”</b> — ele baixa um novo arquivo HTML já com seus dados dentro do código.</div>
-    <button type="button" id="btnBaixar" class="btn btn-ghost" style="width:100%;margin-top:14px">⬇️ Baixar versão atualizada (com dados no código)</button>
-  </section>
+<div id="jsErro">⏳ Carregando... se esta mensagem não sumir, abra o arquivo com dois cliques no navegador.</div>
 
-  <!-- DETALHE -->
-  <section id="view-detail" class="hidden">
-    <button class="btn btn-ghost" style="margin-bottom:16px" onclick="showList()">← Voltar para a lista</button>
-    <div class="detail"><h2 id="d-nome"></h2><div class="chips" id="d-chips"></div><div class="notes" id="d-notas"></div>
-    <div class="detail-actions"><button class="btn btn-ghost" onclick="editCurrent()">✏️ Alterar</button><button class="btn btn-danger" onclick="delCurrent()">🗑️ Excluir</button><button class="btn btn-primary" onclick="showList()">📋 Ver lista</button></div></div>
-  </section>
+<section id="view-list">
+<button type="button" class="btn btn-primary" data-acao="novo">＋ Novo Registro</button>
+<div class="toolbar"><div class="search"><input id="q" placeholder="Buscar por livro, capítulo..."></div><select id="ord"><option value="recente">Mais recente</option><option value="nome">Nome A-Z</option></select></div>
+<div class="list" id="list"></div>
+<div id="empty" class="empty hidden">📚<br><br>Nenhum registro ainda.<br>Toque em <b>Novo Registro</b> para criar o primeiro bloco.</div>
+<div class="note">✅ <b>Salvamento automático.</b> Ao tocar em Salvar, Alterar ou Excluir, o dado já fica gravado sozinho. Pode fechar e abrir de novo que continua lá. Sem baixar nada, sem apertar mais nenhum botão.</div>
+</section>
 
-  <!-- FORM -->
-  <section id="view-form" class="hidden"><div class="card">
-    <h2 id="formTitle" style="font-size:26px">Novo Registro</h2>
-    <label>Nome do livro * <small><span id="c1">0</span>/200</small></label><input id="f-nome" maxlength="200" placeholder="Ex: Bíblia Sagrada" oninput="count()">
-    <label>Data da leitura <small><span id="c2">0</span>/100</small></label><input id="f-data" maxlength="100" placeholder="Ex: 15/12/2026" oninput="count()">
-    <label>Capítulo <small><span id="c3">0</span>/200</small></label><input id="f-cap" maxlength="200" placeholder="Ex: João 3, Capítulo 5..." oninput="count()">
-    <label>Dados adicionais <small><span id="c4">0</span>/2000</small></label><textarea id="f-notas" maxlength="2000" placeholder="Versículos, resumo, o que aprendeu..." oninput="count()"></textarea>
-    <p class="hint">Todos os campos aceitam qualquer tipo de texto. Só o nome do livro é obrigatório.</p>
-    <div class="form-actions"><button class="btn btn-ghost" onclick="backFromForm()">Cancelar</button><button class="btn btn-green" onclick="save()">💾 Salvar no código</button></div>
-  </div></section>
+<section id="view-detail" class="hidden">
+<button type="button" class="btn btn-ghost" style="margin-bottom:16px" data-acao="lista">← Voltar para a lista</button>
+<div class="detail"><h2 id="d-nome"></h2><div class="chips" id="d-chips"></div><div class="notes" id="d-notas"></div>
+<div class="actions"><button type="button" class="btn btn-ghost" data-acao="alterar">✏️ Alterar</button><button type="button" class="btn btn-danger" data-acao="excluir">🗑️ Excluir</button><button type="button" class="btn btn-primary" data-acao="lista">📋 Ver lista</button></div></div>
+</section>
+
+<section id="view-form" class="hidden"><div class="card">
+<h2 id="formTitle" style="font-size:26px">Novo Registro</h2>
+<label>Nome do livro * <small><span id="c1">0</span>/200</small></label><input id="f-nome" maxlength="200" placeholder="Ex: Bíblia Sagrada">
+<label>Data da leitura <small><span id="c2">0</span>/100</small></label><input id="f-data" maxlength="100" placeholder="Ex: 15/12/2026">
+<label>Capítulo <small><span id="c3">0</span>/200</small></label><input id="f-cap" maxlength="200" placeholder="Ex: João 3, Capítulo 5...">
+<label>Dados adicionais <small><span id="c4">0</span>/2000</small></label><textarea id="f-notas" maxlength="2000" placeholder="Versículos, resumo, o que aprendeu..."></textarea>
+<p class="hint">Todos os campos aceitam qualquer tipo de texto. Só o nome do livro é obrigatório.</p>
+<div class="form-actions"><button type="button" class="btn btn-ghost" data-acao="cancelar">Cancelar</button><button type="button" class="btn btn-green" data-acao="salvar">💾 Salvar</button></div>
+</div></section>
 </div>
 <div class="toast" id="toast"></div>
 <script>
-// ============================================================
-// DADOS ARMAZENADOS DENTRO DO PRÓPRIO CÓDIGO
-// Para adicionar manualmente, copie um bloco { ... }, abaixo.
-// Nenhum dado vai para localStorage / navegador.
-// ============================================================
-const DADOS = [
-  {id: 1, nome: "Bíblia Sagrada", data: "15/12/2026", [STRIPPED] 3", notas: "Ensinar, repreender, corrigir, instruir em justiça."},
-  {id: 2, nome: "Exemplo - Livro de Treino", data: "14/12/2026", [STRIPPED] 1", notas: "Este exemplo já vem dentro do código. Toque nele para abrir, depois Alterar ou Excluir."}
-];
-let dados = DADOS;
-let currentId = null;
-let editId = null;
-let cameFromDetail = false;
-
-function show(view){
-  ['view-list','view-detail','view-form'].forEach(id=>document.getElementById(id).classList.toggle('hidden', id!=='view-'+view));
-  if(view==='list') render();
-  window.scrollTo({top:0,behavior:'smooth'});
+var DADOS_INICIAIS = [{"id":1,"nome":"Bíblia Sagrada","data":"15/12/2026","cap":"João 3","notas":"Ensinar, repreender, corrigir, instruir em justiça."},{"id":2,"nome":"Exemplo - Livro de Treino","data":"14/12/2026","cap":"Capítulo 1","notas":"Este exemplo já vem no app. Toque nele para abrir, depois Alterar ou Excluir."}];
+var CHAVE = "leituras_app_v_final";
+var dados = DADOS_INICIAIS.slice();
+try{
+  var salvo = localStorage.getItem(CHAVE);
+  if(salvo){ dados = JSON.parse(salvo); }
+}catch(e){}
+function gravar(){
+  try{ localStorage.setItem(CHAVE, JSON.stringify(dados)); }catch(e){}
 }
-function showList(){ show('list'); }
-function backFromForm(){ if(cameFromDetail && currentId!=null) openDetail(currentId); else showList(); }
-function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var currentId = null, editId = null, veioDoDetalhe = false;
+function el(id){ return document.getElementById(id); }
+function mostrar(vista){
+  ["list","detail","form"].forEach(function(n){ el("view-"+n).classList.toggle("hidden", n!==vista); });
+  if(vista==="list") render();
+  window.scrollTo(0,0);
+}
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function render(){
-  const q=(document.getElementById('q').value||'').toLowerCase();
-  const ord=document.getElementById('ord').value;
-  let list=dados.filter(r=>(r.nome+' '+r.data+' '+r.cap+' '+r.notas).toLowerCase().includes(q));
-  if(ord==='nome') list=[...list].sort((a,b)=>a.nome.localeCompare(b.nome));
-  document.getElementById('totalTop').textContent=dados.length;
-  document.getElementById('empty').classList.toggle('hidden', list.length!==0);
-  document.getElementById('list').innerHTML=list.map((r,i)=>`
-    <button class="link-row" onclick="openDetail(${r.id})">
-      <span class="num">${i+1}</span>
-      <span class="meta"><span class="title">${esc(r.nome)}</span><span class="sub">${esc(r.data||'Sem data')}${r.cap?' • '+esc(r.cap):''} — toque para abrir</span></span>
-      <span class="arrow">›</span>
-    </button>`).join('');
+  var q=(el("q").value||"").toLowerCase();
+  var lista=dados.filter(function(r){ return (r.nome+" "+r.data+" "+r.cap+" "+r.notas).toLowerCase().indexOf(q)!==-1; });
+  if(el("ord").value==="nome") lista=lista.slice().sort(function(a,b){ return a.nome.localeCompare(b.nome); });
+  el("totalTop").textContent=dados.length;
+  el("empty").classList.toggle("hidden", lista.length!==0);
+  el("list").innerHTML=lista.map(function(r,i){
+    return '<button type="button" class="link-row" data-acao="abrir" data-id="'+r.id+'"><span class="num">'+(i+1)+'</span><span class="meta"><span class="title">'+esc(r.nome)+'</span><span class="sub">'+esc(r.data||"Sem data")+(r.cap?" • "+esc(r.cap):"")+' — toque para abrir</span></span><span class="arrow">›</span></button>';
+  }).join("");
 }
-function openDetail(id){
-  currentId=id; const r=dados.find(x=>x.id===id); if(!r) return showList();
-  document.getElementById('d-nome').textContent=r.nome;
-  document.getElementById('d-chips').innerHTML=(r.data?`<span class="chip">📅 ${esc(r.data)}</span>`:'')+(r.cap?`<span class="chip green">📖 ${esc(r.cap)}</span>`:'')||'<span class="chip">Sem data / capítulo</span>';
-  document.getElementById('d-notas').textContent=r.notas||'Sem dados adicionais.';
-  show('detail');
+function abrir(id){
+  currentId=id; var r=null;
+  for(var i=0;i<dados.length;i++){ if(dados[i].id===id) r=dados[i]; }
+  if(!r) return mostrar("list");
+  el("d-nome").textContent=r.nome;
+  el("d-chips").innerHTML=(r.data?'<span class="chip">📅 '+esc(r.data)+'</span>':"")+(r.cap?'<span class="chip green">📖 '+esc(r.cap)+'</span>':"");
+  el("d-notas").textContent=r.notas||"Sem dados adicionais.";
+  mostrar("detail");
 }
-function count(){
-  document.getElementById('c1').textContent=document.getElementById('f-nome').value.length;
-  document.getElementById('c2').textContent=document.getElementById('f-data').value.length;
-  document.getElementById('c3').textContent=document.getElementById('f-cap').value.length;
-  document.getElementById('c4').textContent=document.getElementById('f-notas').value.length;
+function contar(){
+  el("c1").textContent=el("f-nome").value.length;
+  el("c2").textContent=el("f-data").value.length;
+  el("c3").textContent=el("f-cap").value.length;
+  el("c4").textContent=el("f-notas").value.length;
 }
-function showForm(id){
-  editId=id||null; cameFromDetail = !!id && currentId===id;
-  document.getElementById('formTitle').textContent=id?'Alterar Registro':'Novo Registro';
-  const r=id?dados.find(x=>x.id===id):null;
-  document.getElementById('f-nome').value=r?r.nome:'';
-  document.getElementById('f-data').value=r?r.data:[STRIPPED]
-  document.getElementById('f-cap').value=r?r.cap:'';
-  document.getElementById('f-notas').value=r?r.notas:'';
-  count(); show('form'); document.getElementById('f-nome').focus();
+function abrirForm(id){
+  editId=id||null; veioDoDetalhe=!!id && currentId===id;
+  el("formTitle").textContent=id?"Alterar Registro":"Novo Registro";
+  var r=null; if(id){ for(var i=0;i<dados.length;i++){ if(dados[i].id===id) r=dados[i]; } }
+  el("f-nome").value=r?r.nome:""; el("f-data").value=r?r.data:""; el("f-cap").value=r?r.cap:""; el("f-notas").value=r?r.notas:"";
+  contar(); mostrar("form");
+  try{ el("f-nome").focus(); }catch(e){}
 }
-function editCurrent(){ if(currentId!=null) showForm(currentId); }
-function save(){
-  const nome=document.getElementById('f-nome').value.trim();
-  if(!nome){ alert('Preencha o Nome do livro.'); return; }
-  const obj={nome, data:document.getElementById('f-data').value.trim(), cap:document.getElementById('f-cap').value.trim(), notas:document.getElementById('f-notas').value.trim()};
-  if(editId){ const i=dados.findIndex(x=>x.id===editId); dados[i]={...dados[i],...obj}; currentId=editId; }
-  else { const nid=Date.now(); dados.unshift({id:nid,...obj}); currentId=nid; }
-  toast('Salvo no código desta sessão ✅ — use “Baixar versão atualizada” para guardar para sempre.');
-  openDetail(currentId);
-}
-function delCurrent(){
-  if(!confirm('Excluir este registro?')) return;
-  dados=dados.filter(x=>x.id!==currentId); currentId=null; toast('Registro excluído.'); showList();
-}
-function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200); }
-function downloadUpdated(){
-  var novo = 'const DADOS = ' + JSON.stringify(dados, null, 2) + ';';
-  function build(src){
-    var out = src.replace(/const DADOS = \[[\s\S]*?\];/, novo);
-    if(out === src){ alert('Não consegui localizar o bloco DADOS no arquivo.'); return; }
-    var blob = new Blob([out], {type:'text/html;charset=utf-8'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = 'leituras-app-arquivo-unico.html';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-    toast('Novo arquivo baixado com os dados dentro do código ✅');
+function salvar(){
+  var nome=el("f-nome").value.trim();
+  if(!nome){ alert("Preencha o Nome do livro."); return; }
+  var obj={nome:nome,data:el("f-data").value.trim(),cap:el("f-cap").value.trim(),notas:el("f-notas").value.trim()};
+  if(editId){
+    for(var i=0;i<dados.length;i++){ if(dados[i].id===editId){ dados[i].nome=obj.nome; dados[i].data=obj.data; dados[i].cap=obj.cap; dados[i].notas=obj.notas; } }
+    currentId=editId;
+  } else {
+    var nid=Date.now(); dados.unshift({id:nid,nome:obj.nome,data:obj.data,cap:obj.cap,notas:obj.notas}); currentId=nid;
   }
-  // fetch lê o arquivo original, sem a serialização do DOM que corrompia o script
-  fetch(location.href).then(function(r){ return r.text(); }).then(build).catch(function(){
-    build('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
-  });
+  gravar();
+  toast("Salvo automaticamente ✅");
+  abrir(currentId);
 }
-document.getElementById('btnNovo').addEventListener('click', function(){ showForm(); });
-document.getElementById('btnBaixar').addEventListener('click', function(){ downloadUpdated(); });
+function excluir(){
+  if(!confirm("Excluir este registro?")) return;
+  dados=dados.filter(function(x){ return x.id!==currentId; });
+  currentId=null; gravar(); toast("Registro excluído."); mostrar("list");
+}
+function toast(m){ var t=el("toast"); t.textContent=m; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); },2600); }
+document.addEventListener("click", function(e){
+  var b=e.target.closest("[data-acao]"); if(!b) return;
+  var a=b.getAttribute("data-acao");
+  if(a==="novo") abrirForm(null);
+  else if(a==="lista") mostrar("list");
+  else if(a==="abrir") abrir(Number(b.getAttribute("data-id")));
+  else if(a==="alterar"){ if(currentId!=null) abrirForm(currentId); }
+  else if(a==="excluir") excluir();
+  else if(a==="cancelar"){ if(veioDoDetalhe && currentId!=null) abrir(currentId); else mostrar("list"); }
+  else if(a==="salvar") salvar();
+});
+document.addEventListener("input", function(e){
+  if(e.target.id==="q" || e.target.id==="ord") render();
+  if(e.target.id==="f-nome" || e.target.id==="f-data" || e.target.id==="f-cap" || e.target.id==="f-notas") contar();
+});
+document.addEventListener("change", function(e){ if(e.target.id==="ord") render(); });
+var aviso=el("jsErro"); if(aviso) aviso.style.display="none";
 render();
 </script>
 </body>
