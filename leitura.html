@@ -1,178 +1,188 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leituras - Registro de Livros</title>
+<meta charset="utf-8">
+<title>Diário de Leitura</title>
+<meta name="claude:search" content="Aplicativo de diário de leitura com aparência de app de smartphone em tema escuro tecnológico. Permite registrar, ver, editar e excluir leituras com nome do livro, data, capítulo e dados adicionais. Os dados ficam gravados no próprio HTML. Parecido com um app de notas ou leitor de livros.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#050608;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-.topbar{background:#0a0c0f;border-bottom:1px solid #2a2e35;position:sticky;top:0;z-index:10}
-.topbar-in{max-width:1100px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.topbar h1{font-size:32px;letter-spacing:.05em}.topbar h1 b{color:#00e5ff}
-.topbar p{color:#c9ced6;font-size:16px;margin-top:4px}
-.wrap{max-width:1100px;margin:0 auto;padding:22px 20px 50px}
-.btn{border:0;cursor:pointer;font-weight:800;font-size:18px;border-radius:16px;min-height:56px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn-primary{background:#00e5ff;color:#031418;width:100%}
-.btn-green{background:#00ff9d;color:#03150c}
-.btn-ghost{background:#1a1e24;color:#fff;border:1px solid #2a2e35}
-.btn-danger{background:#2a1218;color:#ffb3c2;border:1px solid #4a1e29}
-.toolbar{display:flex;gap:10px;margin:18px 0}
-.search{flex:1;background:#121418;border:1px solid #2a2e35;border-radius:14px;display:flex;align-items:center;padding:0 14px}
-.search input{width:100%;background:transparent;border:0;outline:0;color:#fff;font-size:18px;padding:16px 0}
-.search input::placeholder{color:#8b929e}
-select{background:#121418;color:#fff;border:1px solid #2a2e35;border-radius:14px;font-size:17px;padding:0 12px;min-height:56px}
-.list{border:1px solid #2a2e35;border-radius:20px;overflow:hidden;background:#121418}
-.link-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #2a2e35;color:#fff;padding:20px;cursor:pointer}
-.link-row:last-child{border-bottom:0}.link-row:hover{background:#1a2a2e}
-.link-row .num{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;display:flex;align-items:center;justify-content:center;font-weight:800}
-.link-row .meta{flex:1;min-width:0}.link-row .title{font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.link-row .sub{color:#c9ced6;font-size:15px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.link-row .arrow{color:#00e5ff;font-size:26px}
-.empty{text-align:center;padding:40px 10px;color:#c9ced6;font-size:18px;line-height:1.5}
-.detail{background:#121418;border:1px solid #2a2e35;border-radius:22px;padding:26px}
-.detail h2{font-size:30px;line-height:1.25;margin-bottom:16px;word-break:break-word}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-.chip{background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;font-size:16px;font-weight:700;padding:9px 13px;border-radius:999px}
-.chip.green{background:#0a2a1d;border-color:#145c3d;color:#a8ffd8}
-.notes{color:#e8ecf0;font-size:19px;line-height:1.7;white-space:pre-wrap;word-break:break-word;background:#0b0d10;border:1px solid #2a2e35;border-radius:14px;padding:18px}
-.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.actions .btn{flex:1;min-width:160px}
-label{display:block;font-size:17px;font-weight:800;margin:20px 0 8px}label small{color:#c9ced6;font-weight:400;float:right}
-input,textarea{width:100%;background:#0b0d10;border:1px solid #2a2e35;border-radius:14px;color:#fff;font-size:19px;padding:17px;outline:0}
-input:focus,textarea:focus{border-color:#00e5ff;box-shadow:0 0 0 3px rgba(0,229,255,.18)}
-textarea{min-height:160px;resize:vertical;line-height:1.6}
-.hint{color:#c9ced6;font-size:15px;margin-top:8px;line-height:1.5}
-.form-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}.form-actions .btn{flex:1;min-width:160px}
-.card{background:#121418;border:1px solid #2a2e35;border-radius:20px;padding:22px}
-.hidden{display:none!important}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#00ff9d;color:#03150c;font-weight:800;padding:15px 22px;border-radius:14px;display:none;z-index:50;font-size:17px;max-width:92%;text-align:center}
-.toast.show{display:block}
-.note{background:#0b2b31;border:1px solid #164e5c;color:#a8f0ff;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin-top:16px}
-#jsErro{background:#4a1212;color:#fff;padding:14px 16px;border-radius:12px;margin-bottom:16px;font-size:16px}
-@media(min-width:900px){.topbar h1{font-size:34px}.list{display:grid;grid-template-columns:1fr 1fr}.link-row{border-right:1px solid #2a2e35}.link-row:nth-child(2n){border-right:0}.btn-primary{max-width:420px}.detail h2{font-size:34px}}
-@media(max-width:600px){.wrap{padding:16px 16px 28px}.toolbar{flex-direction:column}select{width:100%}.link-row{padding:18px 14px}.link-row .title,.link-row .sub{white-space:normal}.detail{padding:18px}.actions .btn,.form-actions .btn{flex:1 1 100%}}
+:root{
+  --bg:#0a0f1c; --surface:#131b2e; --surface2:#1c2740; --line:#2e3d5f;
+  --text:#f4f7fb; --muted:#b4c0d8; --accent:#4cc9ff; --accent-ink:#04121f; --danger:#ff8a8a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:100%;background:#05080f;color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:clamp(17px,4.4vw,20px);line-height:1.45;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.phone{position:relative;width:100%;height:100%;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.notch{display:none}
+@media (min-width:600px) and (min-height:720px){
+  body{display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#0e1a33,#03060c)}
+  .phone{width:min(410px,94vw);height:min(840px,94vh);border:10px solid #232f4a;border-radius:46px;
+    box-shadow:0 0 0 2px #0b1222,0 30px 80px rgba(0,0,0,.7),0 0 60px rgba(76,201,255,.12)}
+  .notch{display:block;position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:26px;background:#000;border-radius:20px;z-index:5}
+}
+.status{display:flex;justify-content:space-between;align-items:center;padding:10px 24px 4px;font-size:.8rem;font-weight:700;color:var(--text);flex:none}
+.status span:last-child{letter-spacing:.1em}
+.screen{flex:1;display:flex;flex-direction:column;min-height:0}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px 8px;flex:none}
+.top h1{margin:0;font-size:1.45rem;line-height:1.2;flex:1;overflow-wrap:anywhere}
+.sub{color:var(--muted);font-size:.85rem;padding:0 16px 8px}
+.body{flex:1;overflow-y:auto;padding:8px 16px 96px;-webkit-overflow-scrolling:touch}
+.search{margin:0 16px 8px;display:block;width:calc(100% - 32px)}
+input,textarea{width:100%;background:var(--surface);color:var(--text);border:2px solid var(--line);border-radius:14px;
+  padding:13px 14px;font:inherit;outline:none}
+input::placeholder,textarea::placeholder{color:#8d9bb8}
+input:focus,textarea:focus,button:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px rgba(76,201,255,.35);outline:none}
+textarea{min-height:9em;resize:vertical}
+label{display:block;margin:16px 2px 6px;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+button{font:inherit;cursor:pointer;border:2px solid transparent;border-radius:14px;padding:13px 18px;min-height:48px;font-weight:700;color:var(--text);background:var(--surface2)}
+button.primary{background:var(--accent);color:var(--accent-ink)}
+button.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+button.icon{min-width:48px;padding:10px;font-size:1.3rem;background:var(--surface);border-color:var(--line)}
+.card{display:block;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--accent);
+  border-radius:16px;padding:14px 16px;margin-bottom:12px;font-weight:400}
+.card b{display:block;font-size:1.1rem;overflow-wrap:anywhere}
+.card .meta{color:var(--accent);font-size:.85rem;margin:2px 0 4px;overflow-wrap:anywhere}
+.card .ex{color:var(--muted);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.fab{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;
+  font-size:2rem;line-height:1;padding:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 24px rgba(76,201,255,.4)}
+.field{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.field p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;margin-top:20px}.row>button{flex:1}
+.empty{text-align:center;color:var(--muted);padding:48px 16px}
+.empty big{display:block;font-size:3rem;margin-bottom:8px}
+.ro{background:var(--surface2);color:var(--muted);font-size:.8rem;text-align:center;padding:6px 12px;flex:none}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--text);color:#0a0f1c;padding:12px 16px;border-radius:14px;font-weight:700;text-align:center;z-index:20}
+.modal{position:absolute;inset:0;background:rgba(3,6,12,.8);display:flex;align-items:flex-end;z-index:15}
+.sheet{width:100%;background:var(--surface);border-top:2px solid var(--line);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 4px;font-size:1.2rem}.sheet p{margin:0;color:var(--muted)}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="topbar-in"><div><h1>LEITURAS<b>.</b></h1><p>Registre seus livros, capítulos e anotações.</p></div><div style="text-align:right"><strong id="totalTop" style="font-size:22px;color:#00e5ff">0</strong><div style="color:#c9ced6;font-size:14px">registros salvos</div></div></div></div>
-<div class="wrap">
-<div id="jsErro">⏳ Carregando... se esta mensagem não sumir, abra o arquivo com dois cliques no navegador.</div>
-
-<section id="view-list">
-<button type="button" class="btn btn-primary" data-acao="novo">＋ Novo Registro</button>
-<div class="toolbar"><div class="search"><input id="q" placeholder="Buscar por livro, capítulo..."></div><select id="ord"><option value="recente">Mais recente</option><option value="nome">Nome A-Z</option></select></div>
-<div class="list" id="list"></div>
-<div id="empty" class="empty hidden">📚<br><br>Nenhum registro ainda.<br>Toque em <b>Novo Registro</b> para criar o primeiro bloco.</div>
-<div class="note">✅ <b>Salvamento automático.</b> Ao tocar em Salvar, Alterar ou Excluir, o dado já fica gravado sozinho. Pode fechar e abrir de novo que continua lá. Sem baixar nada, sem apertar mais nenhum botão.</div>
-</section>
-
-<section id="view-detail" class="hidden">
-<button type="button" class="btn btn-ghost" style="margin-bottom:16px" data-acao="lista">← Voltar para a lista</button>
-<div class="detail"><h2 id="d-nome"></h2><div class="chips" id="d-chips"></div><div class="notes" id="d-notas"></div>
-<div class="actions"><button type="button" class="btn btn-ghost" data-acao="alterar">✏️ Alterar</button><button type="button" class="btn btn-danger" data-acao="excluir">🗑️ Excluir</button><button type="button" class="btn btn-primary" data-acao="lista">📋 Ver lista</button></div></div>
-</section>
-
-<section id="view-form" class="hidden"><div class="card">
-<h2 id="formTitle" style="font-size:26px">Novo Registro</h2>
-<label>Nome do livro * <small><span id="c1">0</span>/200</small></label><input id="f-nome" maxlength="200" placeholder="Ex: Bíblia Sagrada">
-<label>Data da leitura <small><span id="c2">0</span>/100</small></label><input id="f-data" maxlength="100" placeholder="Ex: 15/12/2026">
-<label>Capítulo <small><span id="c3">0</span>/200</small></label><input id="f-cap" maxlength="200" placeholder="Ex: João 3, Capítulo 5...">
-<label>Dados adicionais <small><span id="c4">0</span>/2000</small></label><textarea id="f-notas" maxlength="2000" placeholder="Versículos, resumo, o que aprendeu..."></textarea>
-<p class="hint">Todos os campos aceitam qualquer tipo de texto. Só o nome do livro é obrigatório.</p>
-<div class="form-actions"><button type="button" class="btn btn-ghost" data-acao="cancelar">Cancelar</button><button type="button" class="btn btn-green" data-acao="salvar">💾 Salvar</button></div>
-</div></section>
-</div>
-<div class="toast" id="toast"></div>
+<div class="phone"><div class="notch"></div><div id="app"></div></div>
+<script type="application/json" id="data">{"books":[{"id":1,"nome":"Exemplo: Duna","data":"15/12/2026","cap":"Capítulo 3","extra":"Toque aqui para ver ou alterar. Use o botão + para criar um novo registro."}]}</script>
 <script>
-var DADOS_INICIAIS = [{"id":1,"nome":"Bíblia Sagrada","data":"15/12/2026","cap":"João 3","notas":"Ensinar, repreender, corrigir, instruir em justiça."},{"id":2,"nome":"Exemplo - Livro de Treino","data":"14/12/2026","cap":"Capítulo 1","notas":"Este exemplo já vem no app. Toque nele para abrir, depois Alterar ou Excluir."}];
-var CHAVE = "leituras_app_v_final";
-var dados = DADOS_INICIAIS.slice();
-try{
-  var salvo = localStorage.getItem(CHAVE);
-  if(salvo){ dados = JSON.parse(salvo); }
-}catch(e){}
-function gravar(){
-  try{ localStorage.setItem(CHAVE, JSON.stringify(dados)); }catch(e){}
-}
-var currentId = null, editId = null, veioDoDetalhe = false;
-function el(id){ return document.getElementById(id); }
-function mostrar(vista){
-  ["list","detail","form"].forEach(function(n){ el("view-"+n).classList.toggle("hidden", n!==vista); });
-  if(vista==="list") render();
-  window.scrollTo(0,0);
-}
-function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-function render(){
-  var q=(el("q").value||"").toLowerCase();
-  var lista=dados.filter(function(r){ return (r.nome+" "+r.data+" "+r.cap+" "+r.notas).toLowerCase().indexOf(q)!==-1; });
-  if(el("ord").value==="nome") lista=lista.slice().sort(function(a,b){ return a.nome.localeCompare(b.nome); });
-  el("totalTop").textContent=dados.length;
-  el("empty").classList.toggle("hidden", lista.length!==0);
-  el("list").innerHTML=lista.map(function(r,i){
-    return '<button type="button" class="link-row" data-acao="abrir" data-id="'+r.id+'"><span class="num">'+(i+1)+'</span><span class="meta"><span class="title">'+esc(r.nome)+'</span><span class="sub">'+esc(r.data||"Sem data")+(r.cap?" • "+esc(r.cap):"")+' — toque para abrir</span></span><span class="arrow">›</span></button>';
-  }).join("");
-}
-function abrir(id){
-  currentId=id; var r=null;
-  for(var i=0;i<dados.length;i++){ if(dados[i].id===id) r=dados[i]; }
-  if(!r) return mostrar("list");
-  el("d-nome").textContent=r.nome;
-  el("d-chips").innerHTML=(r.data?'<span class="chip">📅 '+esc(r.data)+'</span>':"")+(r.cap?'<span class="chip green">📖 '+esc(r.cap)+'</span>':"");
-  el("d-notas").textContent=r.notas||"Sem dados adicionais.";
-  mostrar("detail");
-}
-function contar(){
-  el("c1").textContent=el("f-nome").value.length;
-  el("c2").textContent=el("f-data").value.length;
-  el("c3").textContent=el("f-cap").value.length;
-  el("c4").textContent=el("f-notas").value.length;
-}
-function abrirForm(id){
-  editId=id||null; veioDoDetalhe=!!id && currentId===id;
-  el("formTitle").textContent=id?"Alterar Registro":"Novo Registro";
-  var r=null; if(id){ for(var i=0;i<dados.length;i++){ if(dados[i].id===id) r=dados[i]; } }
-  el("f-nome").value=r?r.nome:""; el("f-data").value=r?r.data:""; el("f-cap").value=r?r.cap:""; el("f-notas").value=r?r.notas:"";
-  contar(); mostrar("form");
-  try{ el("f-nome").focus(); }catch(e){}
-}
-function salvar(){
-  var nome=el("f-nome").value.trim();
-  if(!nome){ alert("Preencha o Nome do livro."); return; }
-  var obj={nome:nome,data:el("f-data").value.trim(),cap:el("f-cap").value.trim(),notas:el("f-notas").value.trim()};
-  if(editId){
-    for(var i=0;i<dados.length;i++){ if(dados[i].id===editId){ dados[i].nome=obj.nome; dados[i].data=obj.data; dados[i].cap=obj.cap; dados[i].notas=obj.notas; } }
-    currentId=editId;
-  } else {
-    var nid=Date.now(); dados.unshift({id:nid,nome:obj.nome,data:obj.data,cap:obj.cap,notas:obj.notas}); currentId=nid;
+(function(){
+  var st = JSON.parse(document.getElementById('data').textContent);
+  var app = document.getElementById('app');
+  var art = null, view = 'list', cur = null, query = '', toastT;
+  var F = [['nome','Nome do livro','Ex.: O Hobbit'],['data','Data da leitura','Ex.: 15/12/2026'],['cap','Capítulo','Ex.: Capítulo 4'],['extra','Dados adicionais','Anotações, páginas, citações…']];
+
+  function el(t, c, txt){ var e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; return e; }
+  function btn(txt, c, fn){ var b=el('button',c,txt); b.type='button'; b.onclick=fn; return b; }
+  function find(id){ return st.books.filter(function(b){return b.id===id;})[0]; }
+  function go(v,id){ view=v; cur=id==null?null:id; render(); }
+  function toast(m){ var t=el('div','toast',m); t.setAttribute('role','status'); app.firstChild.appendChild(t); clearTimeout(toastT); toastT=setTimeout(function(){t.remove();},2600); }
+
+  function persist(msg){
+    if(!art){ toast('Modo leitura: não foi possível gravar'); return Promise.resolve(false); }
+    var c = document.documentElement.cloneNode(true);
+    c.querySelector('#app').innerHTML='';
+    c.querySelector('#data').textContent = JSON.stringify(st).replace(/</g,'\\u003c');
+    toast(msg||'Salvando…');
+    return art.publish('<!DOCTYPE html>\n'+c.outerHTML).then(function(){return true;}).catch(function(e){
+      if(!e || e.code!=='conflict') toast('Não foi possível gravar'); return false; });
   }
-  gravar();
-  toast("Salvo automaticamente ✅");
-  abrir(currentId);
-}
-function excluir(){
-  if(!confirm("Excluir este registro?")) return;
-  dados=dados.filter(function(x){ return x.id!==currentId; });
-  currentId=null; gravar(); toast("Registro excluído."); mostrar("list");
-}
-function toast(m){ var t=el("toast"); t.textContent=m; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); },2600); }
-document.addEventListener("click", function(e){
-  var b=e.target.closest("[data-acao]"); if(!b) return;
-  var a=b.getAttribute("data-acao");
-  if(a==="novo") abrirForm(null);
-  else if(a==="lista") mostrar("list");
-  else if(a==="abrir") abrir(Number(b.getAttribute("data-id")));
-  else if(a==="alterar"){ if(currentId!=null) abrirForm(currentId); }
-  else if(a==="excluir") excluir();
-  else if(a==="cancelar"){ if(veioDoDetalhe && currentId!=null) abrir(currentId); else mostrar("list"); }
-  else if(a==="salvar") salvar();
-});
-document.addEventListener("input", function(e){
-  if(e.target.id==="q" || e.target.id==="ord") render();
-  if(e.target.id==="f-nome" || e.target.id==="f-data" || e.target.id==="f-cap" || e.target.id==="f-notas") contar();
-});
-document.addEventListener("change", function(e){ if(e.target.id==="ord") render(); });
-var aviso=el("jsErro"); if(aviso) aviso.style.display="none";
-render();
+
+  function top(title, left, right){
+    var t=el('div','top'); if(left) t.appendChild(left); t.appendChild(el('h1',null,title)); if(right) t.appendChild(right); return t;
+  }
+  function back(){ return btn('←','icon',function(){ go('list'); }); }
+
+  function listView(s){
+    var n=st.books.length;
+    s.appendChild(top('📚 Diário de Leitura'));
+    s.appendChild(el('div','sub', n+(n===1?' registro':' registros')));
+    var q=el('input','search'); q.type='search'; q.placeholder='Buscar…'; q.value=query; q.setAttribute('aria-label','Buscar');
+    s.appendChild(q);
+    var body=el('div','body'); s.appendChild(body);
+    function fill(){
+      body.innerHTML='';
+      var k=query.trim().toLowerCase();
+      var items=st.books.filter(function(b){ return !k || F.some(function(f){return String(b[f[0]]||'').toLowerCase().indexOf(k)>-1;}); });
+      if(!items.length){ var e=el('div','empty'); e.appendChild(el('big',null,'📖')); e.appendChild(document.createTextNode(n?'Nada encontrado.':'Nenhum registro ainda. Toque em + para começar.')); body.appendChild(e); }
+      items.slice().reverse().forEach(function(b){
+        var c=btn('','card',function(){ go('detail',b.id); });
+        c.appendChild(el('b',null,b.nome||'(sem nome)'));
+        var m=[b.data,b.cap].filter(Boolean).join(' · '); if(m) c.appendChild(el('div','meta',m));
+        if(b.extra) c.appendChild(el('div','ex',b.extra));
+        body.appendChild(c);
+      });
+    }
+    q.oninput=function(){ query=q.value; fill(); };
+    fill();
+    if(art){ var f=btn('+','fab',function(){ go('form',0); }); f.setAttribute('aria-label','Novo registro'); s.appendChild(f); }
+  }
+
+  function detailView(s){
+    var b=find(cur); if(!b){ go('list'); return; }
+    s.appendChild(top('Leitura',back()));
+    var body=el('div','body'); s.appendChild(body);
+    F.forEach(function(f){ body.appendChild(el('label',null,f[1])); var d=el('div','field'); d.appendChild(el('p',null,b[f[0]]||'—')); body.appendChild(d); });
+    if(art){
+      var r=el('div','row');
+      r.appendChild(btn('✏️ Alterar','primary',function(){ go('form',b.id); }));
+      r.appendChild(btn('Excluir','danger',function(){ confirmDel(b); }));
+      body.appendChild(r);
+    }
+  }
+
+  function confirmDel(b){
+    var m=el('div','modal'), sh=el('div','sheet');
+    sh.appendChild(el('h2',null,'Excluir registro?')); sh.appendChild(el('p',null,'Esta ação não pode ser desfeita.'));
+    var r=el('div','row');
+    r.appendChild(btn('Cancelar','',function(){ m.remove(); }));
+    r.appendChild(btn('Excluir','danger',function(){ st.books=st.books.filter(function(x){return x!==b;}); view='list'; persist('Excluindo…'); render(); }));
+    sh.appendChild(r); m.appendChild(sh); app.firstChild.appendChild(m);
+  }
+
+  function formView(s){
+    var b = cur ? find(cur) : null, isNew=!b;
+    s.appendChild(top(isNew?'Novo registro':'Alterar',btn('✕','icon',function(){ go(isNew?'list':'detail',cur); })));
+    var body=el('div','body'); s.appendChild(body);
+    var ins={};
+    F.forEach(function(f,i){
+      var lb=el('label',null,f[1]); lb.htmlFor='f'+i; body.appendChild(lb);
+      var x = i===3 ? el('textarea') : el('input'); if(i!==3) x.type='text';
+      x.id='f'+i; x.placeholder=f[2]; x.value=b?(b[f[0]]||''):''; x.autocomplete='off'; ins[f[0]]=x; body.appendChild(x);
+    });
+    var r=el('div','row');
+    r.appendChild(btn('Cancelar','',function(){ go(isNew?'list':'detail',cur); }));
+    r.appendChild(btn('Salvar','primary',function(){
+      var v={}; F.forEach(function(f){ v[f[0]]=ins[f[0]].value; });
+      if(!F.some(function(f){return v[f[0]].trim();})){ toast('Preencha ao menos um campo'); return; }
+      if(isNew){ v.id=Date.now(); st.books.push(v); cur=v.id; } else { Object.assign(b,v); }
+      view='detail'; render(); persist('Salvando…');
+    }));
+    body.appendChild(r);
+  }
+
+  var clock;
+  function render(){
+    app.innerHTML='';
+    var s=el('div','screen');
+    var sb=el('div','status'); clock=el('span'); sb.appendChild(clock); sb.appendChild(el('span',null,'5G ▮▮▮')); 
+    s.appendChild(sb); tick();
+    if(!art) s.appendChild(el('div','ro','Modo leitura'));
+    if(view==='list') listView(s); else if(view==='detail') detailView(s); else formView(s);
+    app.appendChild(s);
+  }
+  function tick(){ if(clock) clock.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+  setInterval(tick,20000);
+  render();
+
+  try{
+    if(window.claude && claude.use){
+      claude.use('artifact').then(function(a){ if(a){ art=a; if(view==='list'||view==='detail') render(); } }).catch(function(){});
+    }
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
