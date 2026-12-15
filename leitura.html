@@ -88,12 +88,12 @@ textarea{min-height:160px;resize:vertical;line-height:1.6}
 <div class="wrap">
   <!-- LISTA -->
   <section id="view-list">
-    <button class="btn btn-primary" onclick="showForm()">＋ Novo Registro</button>
+    <button type="button" id="btnNovo" class="btn btn-primary">＋ Novo Registro</button>
     <div class="toolbar"><div class="search"><input id="q" placeholder="Buscar por livro, capítulo..." oninput="render()"></div><select id="ord" onchange="render()"><option value="recente">Mais recente</option><option value="nome">Nome A-Z</option></select></div>
     <div class="list" id="list"></div>
     <div id="empty" class="empty hidden">📚<br><br>Nenhum registro ainda.<br>Toque em <b>Novo Registro</b> para criar o primeiro bloco.</div>
     <div class="note-code">💾 <b>Armazenamento: dentro do próprio código.</b> Os dados ficam na lista <code>DADOS</code> dentro deste arquivo HTML. Nada vai para o navegador (sem localStorage). Para guardar para sempre, depois de editar, toque em <b>“Baixar versão atualizada”</b> — ele baixa um novo arquivo HTML já com seus dados dentro do código.</div>
-    <button class="btn btn-ghost" style="width:100%;margin-top:14px" onclick="downloadUpdated()">⬇️ Baixar versão atualizada (com dados no código)</button>
+    <button type="button" id="btnBaixar" class="btn btn-ghost" style="width:100%;margin-top:14px">⬇️ Baixar versão atualizada (com dados no código)</button>
   </section>
 
   <!-- DETALHE -->
@@ -191,15 +191,25 @@ function delCurrent(){
 }
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200); }
 function downloadUpdated(){
-  let src=document.documentElement.outerHTML;
-  // Substitui o bloco DADOS atual pelos dados atuais, para o novo arquivo já nascer com eles
-  const novo = 'const DADOS = ' + JSON.stringify(dados, null, 2) + ';';
-  src = src.replace(/const DADOS = \[[\s\S]*?\];/, novo);
-  // Remove o script de runtime duplicado? Não: outerHTML já contém tudo, só trocamos DADOS.
-  const blob=new Blob(['<!DOCTYPE html>\n'+src],{type:'text/html'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='leituras-app-arquivo-unico.html'; a.click(); URL.revokeObjectURL(a.href);
-  toast('Novo arquivo baixado com os dados dentro do código ✅');
+  var novo = 'const DADOS = ' + JSON.stringify(dados, null, 2) + ';';
+  function build(src){
+    var out = src.replace(/const DADOS = \[[\s\S]*?\];/, novo);
+    if(out === src){ alert('Não consegui localizar o bloco DADOS no arquivo.'); return; }
+    var blob = new Blob([out], {type:'text/html;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'leituras-app-arquivo-unico.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast('Novo arquivo baixado com os dados dentro do código ✅');
+  }
+  // fetch lê o arquivo original, sem a serialização do DOM que corrompia o script
+  fetch(location.href).then(function(r){ return r.text(); }).then(build).catch(function(){
+    build('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+  });
 }
+document.getElementById('btnNovo').addEventListener('click', function(){ showForm(); });
+document.getElementById('btnBaixar').addEventListener('click', function(){ downloadUpdated(); });
 render();
 </script>
 </body>
