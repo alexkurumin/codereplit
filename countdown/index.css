@@ -1,0 +1,103 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #05071a;
+  --bg-2: #0a0f2e;
+  --surface: rgba(13, 20, 52, 0.72);
+  --ink: #eef4ff;
+  --muted: #93a5d8;
+  --cyan: #22d3ee;
+  --magenta: #f472b6;
+  --violet: #a78bfa;
+  --lime: #a3e635;
+  --line: rgba(103, 232, 249, 0.28);
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+.font-display { font-family: 'Orbitron', 'Space Grotesk', sans-serif; }
+
+.tech-bg {
+  background:
+    radial-gradient(ellipse 60% 45% at 18% 12%, rgba(34, 211, 238, 0.20), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 85% 18%, rgba(244, 114, 182, 0.16), transparent 65%),
+    radial-gradient(ellipse 65% 50% at 50% 105%, rgba(167, 139, 250, 0.22), transparent 65%),
+    linear-gradient(180deg, var(--bg-2), var(--bg) 55%, #03040f);
+}
+.tech-grid {
+  background-image:
+    linear-gradient(rgba(103, 232, 249, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 232, 249, 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 30%, transparent 100%);
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(-9px) rotate(-2.5deg); }
+  50% { transform: translateY(10px) rotate(2.5deg); }
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes spin-rev { to { transform: rotate(-360deg); } }
+@keyframes blink-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes pop-in {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22) rotate(-4deg); }
+  65% { transform: scale(0.94) rotate(3deg); }
+  100% { transform: scale(1.08); }
+}
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(2400%); }
+}
+@keyframes digit-glow {
+  0%, 100% { text-shadow: 0 0 18px rgba(34, 211, 238, 0.55), 0 0 46px rgba(34, 211, 238, 0.25); }
+  50% { text-shadow: 0 0 26px rgba(244, 114, 182, 0.6), 0 0 56px rgba(167, 139, 250, 0.35); }
+}
+
+.food-float { animation: floaty 5s ease-in-out infinite; }
+.food-pop { animation: pop-in 0.55s ease-out forwards; }
+.ring-spin { animation: spin-slow 70s linear infinite; }
+.ring-spin-rev { animation: spin-rev 95s linear infinite; }
+.live-dot { animation: blink-dot 1.4s ease-in-out infinite; }
+.digit-glow { animation: digit-glow 4s ease-in-out infinite; }
+.scanline { animation: scan 7s linear infinite; }
+
+.motion-off .food-float,
+.motion-off .ring-spin,
+.motion-off .ring-spin-rev,
+.motion-off .scanline,
+.motion-off .digit-glow { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .food-float, .ring-spin, .ring-spin-rev, .scanline, .digit-glow { animation: none; }
+}
+
+/* Food positions around the countdown */
+.food { position: absolute; z-index: 20; }
+.food-burger   { top: 11%; left: 3.5%;  width: clamp(120px, 15vw, 205px); }
+.food-pizza    { top: 9%;  right: 3.5%; width: clamp(120px, 15vw, 205px); }
+.food-sushi    { top: 3.5%; left: 29%;  width: clamp(92px, 10.5vw, 150px); }
+.food-icecream { top: 40%; left: 1.5%;  width: clamp(96px, 11.5vw, 160px); }
+.food-cake     { top: 38%; right: 1.5%; width: clamp(104px, 12.5vw, 175px); }
+.food-fruits   { bottom: 5%; left: 5%;  width: clamp(118px, 14.5vw, 195px); }
+.food-donut    { bottom: 7%; right: 5%; width: clamp(104px, 12.5vw, 170px); }
+.food-fries    { bottom: 2.5%; right: 29%; width: clamp(100px, 11.5vw, 160px); }
+
+@media (max-width: 767px) {
+  .food-burger   { top: 8.5%; left: 8px;    width: 100px; }
+  .food-pizza    { top: 8.5%; right: 8px;   width: 100px; }
+  .food-sushi    { top: 4.5%; left: 39%;  width: 78px; }
+  .food-icecream { top: 36%; left: 8px;     width: 80px; }
+  .food-cake     { top: 35%; right: 8px;    width: 88px; }
+  .food-fruits   { bottom: 9%; left: 8px;   width: 98px; }
+  .food-donut    { bottom: 10%; right: 8px; width: 88px; }
+  .food-fries    { bottom: 2.5%; right: 37%; width: 88px; }
+}
