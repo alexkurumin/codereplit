@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>alexkurumin :: nuvem de palavras</title>
+<style>
+  :root{
+    --c1:#176950;
+    --c2:#175c69;
+    --c3:#1d3863;
+    --c4:#1d1769;
+    --mint:#4fe3b0;
+    --cyan:#5cc8ff;
+    --violet:#9a8cff;
+    --ink:#d6ece6;
+    --dim:#8fa6ae;
+    --line:#2a3a52;
+    --mono:'JetBrains Mono','Fira Code','Share Tech Mono',ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    font-family:var(--mono);
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 650px at 12% -10%, #175c6955, transparent 60%),
+      radial-gradient(900px 700px at 105% 5%, #1d176977, transparent 55%),
+      linear-gradient(165deg,#070d18 0%,var(--c4) 36%,var(--c3) 62%,var(--c2) 84%,var(--c1) 100%);
+    background-attachment:fixed;
+    padding:20px 14px 60px;
+    overflow-x:hidden;
+  }
+  /* grade high-tech sobre o fundo */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:
+      linear-gradient(rgba(92,200,255,0.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(92,200,255,0.05) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%);
+    pointer-events:none;
+    z-index:0;
+  }
+  /* linha de varredura */
+  body::after{
+    content:"";
+    position:fixed;left:0;right:0;top:-120px;height:120px;
+    background:linear-gradient(180deg,transparent,rgba(79,227,176,0.07),transparent);
+    animation:scan 7s linear infinite;
+    pointer-events:none;
+    z-index:0;
+  }
+  @keyframes scan{to{transform:translateY(calc(100vh + 240px));}}
+
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;}
+
+  header{
+    display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+    gap:14px 24px;
+    padding:6px 2px 18px;
+  }
+  .sys{font-size:11px;letter-spacing:.18em;color:var(--mint);text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+  .sys i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 1.6s ease-in-out infinite;}
+  @keyframes pulse{50%{opacity:.3;}}
+  h1{
+    margin:6px 0 4px;
+    font-size:clamp(22px,4.6vw,38px);
+    letter-spacing:-0.02em;
+    color:#eafff6;
+    text-shadow:0 0 24px rgba(79,227,176,0.35);
+  }
+  h1 span{color:var(--mint);}
+  .sub{margin:0;font-size:13px;color:var(--dim);}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;}
+  .stat{
+    border:1px solid var(--line);
+    background:rgba(6,12,22,0.55);
+    border-radius:8px;
+    padding:8px 14px;
+    min-width:96px;
+  }
+  .stat b{display:block;font-size:22px;color:#eafff6;line-height:1.1;}
+  .stat small{font-size:10.5px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;}
+
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    margin-bottom:12px;
+  }
+  .chip{
+    font:inherit;font-size:12px;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:7px 12px;
+    border:1px solid var(--line);
+    background:rgba(6,12,22,0.55);
+    color:var(--ink);
+    border-radius:999px;
+    cursor:pointer;
+    transition:border-color .15s,background .15s,opacity .15s;
+  }
+  .chip:hover{border-color:var(--mint);}
+  .chip .sw{width:10px;height:10px;border-radius:50%;}
+  .chip[aria-pressed="false"]{opacity:.4;}
+  .chip.sw-cris .sw{background:var(--mint);box-shadow:0 0 8px var(--mint);}
+  .chip.sw-tec .sw{background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
+  .chip.sw-mix .sw{background:#e9f4ff;box-shadow:0 0 8px #e9f4ff;}
+  .spacer{flex:1;}
+  .btn{
+    font:inherit;font-size:12px;
+    padding:7px 14px;
+    border:1px solid var(--mint);
+    color:var(--mint);
+    background:rgba(79,227,176,0.07);
+    border-radius:6px;
+    cursor:pointer;
+    letter-spacing:.06em;
+    transition:background .15s,color .15s;
+  }
+  .btn:hover{background:var(--mint);color:#06121a;}
+  a.btn{text-decoration:none;}
+
+  .layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 320px;
+    gap:16px;
+    align-items:start;
+  }
+
+  /* moldura HUD */
+  .hud{
+    position:relative;
+    border:1px solid var(--line);
+    background:rgba(6,12,22,0.55);
+    backdrop-filter:blur(5px);
+    -webkit-backdrop-filter:blur(5px);
+    border-radius:12px;
+  }
+  .hud::before,.hud::after,.hud .c1,.hud .c2{
+    content:"";position:absolute;width:18px;height:18px;border:2px solid var(--mint);pointer-events:none;opacity:.8;
+  }
+  .hud::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px;}
+  .hud::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:12px;}
+  .hud .c1{top:-1px;right:-1px;border-left:0;border-bottom:0;border-top-right-radius:12px;border-color:var(--cyan);}
+  .hud .c2{bottom:-1px;left:-1px;border-right:0;border-top:0;border-bottom-left-radius:12px;border-color:var(--cyan);}
+
+  #cloud{
+    position:relative;
+    width:100%;
+    overflow:hidden;
+    border-radius:12px;
+  }
+  .w{
+    position:absolute;
+    margin:0;padding:0;border:0;background:none;
+    font:inherit;
+    cursor:pointer;
+    opacity:0;
+    transition:opacity .5s ease, filter .25s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .w.in{opacity:1;}
+  .w .t{
+    display:block;
+    font-weight:700;
+    letter-spacing:-0.02em;
+    line-height:1;
+    white-space:nowrap;
+    animation:float 6s ease-in-out infinite;
+    animation-delay:var(--d,0s);
+    transition:transform .2s ease, text-shadow .2s ease, color .2s ease;
+  }
+  @keyframes float{50%{transform:translateY(var(--fy,-3px));}}
+  .w.cris .t{color:var(--mint);text-shadow:0 0 14px rgba(79,227,176,0.45);}
+  .w.tec  .t{color:var(--cyan);text-shadow:0 0 14px rgba(92,200,255,0.45);}
+  .w.mix  .t{color:#e9f4ff;text-shadow:0 0 14px rgba(233,244,255,0.4);}
+  .w.alt.tec .t{color:var(--violet);text-shadow:0 0 14px rgba(154,140,255,0.5);}
+  .w:hover .t,.w:focus-visible .t{
+    transform:scale(1.12);
+    color:#fff;
+    text-shadow:0 0 6px #fff,0 0 22px currentColor;
+    animation-play-state:paused;
+  }
+  .w:focus-visible{outline:1px dashed #fff;outline-offset:4px;}
+  .w.sel .t{
+    color:#fff;
+    text-shadow:0 0 6px #fff,0 0 26px var(--mint);
+    animation-play-state:paused;
+  }
+  .w.sel::after{
+    content:"";position:absolute;inset:-5px -8px;
+    border:1px solid var(--mint);border-radius:6px;
+    box-shadow:0 0 14px rgba(79,227,176,.5);
+  }
+  .w.dim{opacity:.12 !important;filter:blur(1px);}
+  #cloud.has-sel .w:not(.sel):not(.dim){opacity:.55;}
+
+  /* painel lateral */
+  .panel{padding:18px 18px 16px;min-height:260px;min-width:0;overflow:hidden;}
+  .panel .k{font-size:10.5px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;}
+  .panel h2{
+    margin:6px 0 2px;font-size:28px;color:#eafff6;word-break:break-word;
+    text-shadow:0 0 18px rgba(79,227,176,.35);
+  }
+  .panel .meta{font-size:12px;color:var(--mint);margin-bottom:12px;}
+  aside{min-width:0;}
+  .panel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:420px;overflow-y:auto;overflow-x:hidden;}
+  .panel li a{
+    display:flex;align-items:center;gap:8px;
+    text-decoration:none;color:var(--ink);font-size:13px;
+    padding:8px 10px;border:1px solid transparent;border-radius:7px;
+    background:rgba(255,255,255,0.03);
+    transition:border-color .12s,transform .12s,background .12s;
+  }
+  .panel li a:hover,.panel li a:focus-visible{
+    border-color:var(--mint);transform:translateX(2px);
+    background:linear-gradient(90deg,rgba(79,227,176,.12),rgba(79,227,176,.02));
+  }
+  .panel li a{min-width:0;}
+  .panel li a span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .panel li a em{
+    margin-left:auto;font-style:normal;font-size:10px;letter-spacing:.08em;
+    color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:1px 6px;flex-shrink:0;
+  }
+  .panel .hint{color:var(--dim);font-size:13px;line-height:1.6;}
+  .panel .hint::before{content:"$ ";color:var(--mint);}
+  .blink{display:inline-block;width:8px;height:14px;background:var(--mint);vertical-align:middle;margin-left:3px;animation:bl 1s step-end infinite;}
+  @keyframes bl{50%{opacity:0;}}
+
+  .top{margin-top:16px;padding:14px 16px;}
+  .top .k{margin-bottom:10px;}
+  .rank{display:flex;flex-wrap:wrap;gap:8px;}
+  .rank button{
+    font:inherit;font-size:12px;color:var(--ink);cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:6px;padding:5px 9px;
+  }
+  .rank button:hover{border-color:var(--mint);color:#fff;}
+  .rank button b{color:var(--mint);margin-right:6px;}
+
+  footer{text-align:center;color:var(--dim);font-size:11.5px;margin-top:26px;}
+
+  @media (max-width:880px){
+    .layout{grid-template-columns:1fr;}
+    .panel{min-height:0;}
+    .stat{min-width:84px;padding:7px 11px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .w .t,.blink,body::after,.sys i{animation:none;}
+    .w{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="sys"><i></i> sys.online // análise de conteúdo</div>
+      <h1>Nuvem de <span>Palavras</span></h1>
+      <p class="sub">Termos mais frequentes extraídos do conteúdo das páginas dos projetos no GitHub.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sProj">0</b><small>páginas lidas</small></div>
+      <div class="stat"><b id="sTerm">0</b><small>termos únicos</small></div>
+      <div class="stat"><b id="sShow">0</b><small>na nuvem</small></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="chip sw-cris" data-g="cris" aria-pressed="true"><span class="sw"></span>Cristão / Teologia</button>
+    <button class="chip sw-tec" data-g="tec" aria-pressed="true"><span class="sw"></span>Tecnologia / Apps</button>
+    <button class="chip sw-mix" data-g="mix" aria-pressed="true"><span class="sw"></span>Misto</button>
+    <span class="spacer"></span>
+    <button class="btn" id="shuffle" type="button">⟳ reorganizar</button>
+    <a class="btn" href="projetos-github.html">← projetos</a>
+  </div>
+
+  <div class="layout">
+    <div class="hud">
+      <i class="c1"></i><i class="c2"></i>
+      <div id="cloud" aria-label="Nuvem de palavras dos projetos"></div>
+    </div>
+
+    <aside>
+      <div class="hud panel" id="panel" aria-live="polite">
+        <i class="c1"></i><i class="c2"></i>
+      </div>
+      <div class="hud top">
+        <i class="c1"></i><i class="c2"></i>
+        <div class="k">top 10 termos</div>
+        <div class="rank" id="rank"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>alexkurumin.github.io · gerado a partir de repocristao + codereplit</footer>
+</div>
+
+<script>
+const DATA = {"projects":[["153_anos_pipr_levando","https://alexkurumin.github.io/repocristao/153_anos_pipr_levando.html","repocristao"],["Acao-De-Gracas","https://alexkurumin.github.io/repocristao/Acao-De-Gracas.html","repocristao"],["PODCAST_PRAISE&TRAIN","https://alexkurumin.github.io/repocristao/PODCAST_PRAISE%26TRAIN.html","repocristao"],["alarme-defesa-civil","https://alexkurumin.github.io/repocristao/alarme-defesa-civil.html","repocristao"],["animacao_amizade_reformada_instagram","https://alexkurumin.github.io/repocristao/animacao_amizade_reformada_instagram.html","repocristao"],["batismo_de_jesus","https://alexkurumin.github.io/repocristao/batismo_de_jesus.html","repocristao"],["carrossel_automatico_como_deus","https://alexkurumin.github.io/repocristao/carrossel_automatico_como_deus.html","repocristao"],["descanso_vs_adoracao","https://alexkurumin.github.io/repocristao/descanso_vs_adoracao.html","repocristao"],["mapamental2timoteo","https://alexkurumin.github.io/repocristao/mapamental2timoteo.html","repocristao"],["rhemaLogos","https://alexkurumin.github.io/repocristao/rhemaLogos.html","repocristao"],["romanos_6","https://alexkurumin.github.io/repocristao/romanos/romanos_6.html","repocristao"],["romanos8","https://alexkurumin.github.io/repocristao/romanos8.html","repocristao"],["Politica-Como-Vida-Publica","https://alexkurumin.github.io/codereplit/Politica-Como-Vida-Publica.html","codereplit"],["airforcehacker","https://alexkurumin.github.io/codereplit/airforcehacker.html","codereplit"],["adoracaoreformada","https://alexkurumin.github.io/repocristao/adoracaoreformada.html","repocristao"],["carrossel_sermao_do_monte","https://alexkurumin.github.io/repocristao/carrossel_sermao_do_monte.html","repocristao"],["imperativos","https://alexkurumin.github.io/repocristao/imperativos.html","repocristao"],["romanos-6","https://alexkurumin.github.io/repocristao/romanos/romanos-6.html","repocristao"],["soberania_de_deus","https://alexkurumin.github.io/repocristao/soberania_de_deus.html","repocristao"],["lembrancas","https://alexkurumin.github.io/repocristao/lembrancas.html","repocristao"],["justica_juizo_equidade","https://alexkurumin.github.io/repocristao/justica_juizo_equidade.html","repocristao"],["doutrina_da_eleição","https://alexkurumin.github.io/repocristao/doutrina_da_elei%C3%A7%C3%A3o.html","repocristao"],["isaias44_1-28","https://alexkurumin.github.io/repocristao/isaias44_1-28.html","repocristao"],["mapa_mental","https://alexkurumin.github.io/repocristao/mapa_mental.html","repocristao"],["boletim-pipr","https://alexkurumin.github.io/repocristao/boletim-pipr.html","repocristao"],["tentacao","https://alexkurumin.github.io/repocristao/tentacao.html","repocristao"],["verdades_sobre_espirito_santo","https://alexkurumin.github.io/repocristao/verdades_sobre_espirito_santo.html","repocristao"],["justificacao_santificacao_LouisBerkhof","https://alexkurumin.github.io/repocristao/justificacao_santificacao_LouisBerkhof.html","repocristao"],["pascoa_reformada","https://alexkurumin.github.io/repocristao/pascoa_reformada.html","repocristao"],["pai-cristao-reformado","https://alexkurumin.github.io/repocristao/pai-cristao-reformado.html","repocristao"],["comemorar_pascoa","https://alexkurumin.github.io/repocristao/comemorar_pascoa.html","repocristao"],["solideogloriaapp","https://alexkurumin.github.io/repocristao/solideogloriaapp/","repocristao"],["principal","https://alexkurumin.github.io/repocristao/principal.html","repocristao"],["siteMR","https://alexkurumin.github.io/codereplit/siteMR/","codereplit"],["cfw","https://alexkurumin.github.io/repocristao/cfw.html","repocristao"],["alarme-defesa-civil-v2-extremo","https://alexkurumin.github.io/repocristao/alarme-defesa-civil-v2-extremo.html","repocristao"],["Aracaju lazer","https://alexkurumin.github.io/codereplit/Aracaju%20lazer/","codereplit"],["rev_don_wildmon","https://alexkurumin.github.io/repocristao/rev_don_wildmon.html","repocristao"],["sermao_do_monte","https://alexkurumin.github.io/repocristao/sermao_do_monte/","repocristao"],["sermao-do-monte-site","https://alexkurumin.github.io/repocristao/sermao_do_monte/sermao-do-monte-site/","repocristao"],["Sermao_Do_Monte","https://alexkurumin.github.io/repocristao/Sermao_Do_Monte.html","repocristao"],["biblia-app","https://alexkurumin.github.io/codereplit/biblia-app/","codereplit"],["running","https://alexkurumin.github.io/codereplit/Aracaju%20lazer/running.html","codereplit"],["linux-day","https://alexkurumin.github.io/codereplit/linux-day.html","codereplit"],["quizcli","https://alexkurumin.github.io/repocristao/quizcli.html","repocristao"],["clicommands","https://alexkurumin.github.io/repocristao/clicommands.html","repocristao"],["stories-treino-hibrido-3","https://alexkurumin.github.io/repocristao/stories-treino-hibrido-3.html","repocristao"],["runner-news","https://alexkurumin.github.io/codereplit/runner-news.html","codereplit"],["your_news_centered_on_the_news","https://alexkurumin.github.io/codereplit/your_news_centered_on_the_news.html","codereplit"],["khalifa_aminu","https://alexkurumin.github.io/codereplit/khalifa_aminu.html","codereplit"],["index","https://alexkurumin.github.io/repocristao/index.html","repocristao"],["finanças","https://alexkurumin.github.io/codereplit/finan%C3%A7as.html","codereplit"],["tramoninstu","https://alexkurumin.github.io/codereplit/tramoninstu.html","codereplit"],["leitura","https://alexkurumin.github.io/repocristao/leitura_biblica/leitura.html","repocristao"],["code_for_code-s_sake","https://alexkurumin.github.io/codereplit/code_for_code-s_sake.html","codereplit"],["qr-studio","https://alexkurumin.github.io/codereplit/qr-studio.html","codereplit"],["swappingTheCode","https://alexkurumin.github.io/codereplit/swappingTheCode.html","codereplit"],["Inglaterra_secxvi","https://alexkurumin.github.io/repocristao/Inglaterra_secxvi.html","repocristao"],["search_tec_only_1","https://alexkurumin.github.io/codereplit/search_tec_only_1.html","codereplit"],["gerador-paleta-cores","https://alexkurumin.github.io/codereplit/gerador-paleta-cores.html","codereplit"],["advinha","https://alexkurumin.github.io/codereplit/advinha.html","codereplit"],["curriculo","https://alexkurumin.github.io/codereplit/curriculo.html","codereplit"]],"words":[["react",44.37,0.32,38,[0,1,2,3,4,5,6,7,8,9,10,11,12,13]],["deus",34.67,1.0,22,[14,15,16,17,18,19,20,21,22,23,24,25,26,27]],["reformada",28.6,0.98,15,[17,14,16,28,29,18,30,31,20,23,32,33,21,34]],["cristo",18.63,1.0,12,[17,16,20,23,14,19,28,30,26,35,27,24]],["vida",17.81,0.94,15,[17,31,16,15,23,14,36,18,26,24,30,21,20,27]],["cristão",17.4,1.0,10,[17,30,32,29,16,37,28,20,18,25]],["monte",16.69,1.0,6,[15,38,39,40,24,22]],["sermão",16.41,1.0,4,[15,38,39,40]],["graça",15.82,1.0,8,[17,16,21,14,20,27,18,25]],["bíblico",15.53,0.85,12,[14,41,30,28,20,18,16,22,21,24,37,17]],["mateus",15.08,1.0,6,[15,16,38,39,40,14]],["doutrina",14.93,1.0,10,[21,17,16,23,32,30,18,14,20,28]],["aracaju",14.32,0.0,2,[36,42]],["justiça",13.53,1.0,8,[20,17,32,24,16,27,23,26]],["santo",12.88,0.88,9,[26,16,42,20,32,14,15,19,18]],["linux",12.55,0.51,3,[43,44,45]],["corrida",12.55,0.29,3,[42,46,47]],["news",12.55,0.0,3,[48,47,49]],["cristã",12.21,1.0,9,[28,17,31,16,37,14,26,30,21]],["páscoa",12.04,1.0,2,[28,30]],["bíblia",11.87,0.73,7,[23,41,14,24,15,16,20]],["parque",11.87,0.0,2,[42,36]],["texto",11.7,0.95,9,[23,14,45,22,17,38,39,36,42]],["pecado",11.7,1.0,8,[17,16,27,25,26,15,21,22]],["jesus",11.53,1.0,9,[15,35,16,17,14,24,30,19,28]],["romanos",11.53,1.0,8,[17,20,21,16,14,19,18,26]],["westminster",11.18,1.0,6,[34,50,14,32,21,20]],["verdade",11.18,0.98,9,[26,14,15,32,17,16,24,19,42]],["prática",11.18,0.95,13,[23,17,18,45,14,24,16,27,46,25,42,28,49]],["prova",11.18,0.0,1,[42]],["espírito",10.82,0.97,8,[26,14,32,16,24,22,19,43]],["senhor",10.82,1.0,14,[22,15,24,30,16,35,21,20,17,18,14,23,28,26]],["contexto",10.82,1.0,8,[30,17,23,21,18,20,28,16]],["projeto",10.64,0.03,4,[49,43,42,45]],["adoração",10.27,1.0,5,[14,32,24,30,17]],["guia",10.27,0.89,6,[44,45,23,36,42,26]],["histórico",10.27,0.78,10,[17,30,14,21,51,28,45,36,42,43]],["santificação",10.27,1.0,3,[17,27,16]],["juízo",10.08,1.0,4,[20,32,15,26]],["estudo",9.9,0.79,9,[17,23,52,14,53,20,28,45,32]],["joão",9.9,0.97,7,[14,17,16,21,18,26,42]],["homem",9.9,1.0,11,[17,23,16,15,14,22,27,34,21,50,29]],["eleição",9.9,1.0,5,[21,16,32,20,18]],["justificação",9.9,1.0,4,[27,17,16,20]],["catecismo",9.71,1.0,3,[34,50,32]],["equidade",9.71,1.0,2,[20,32]],["quiz",9.51,0.78,4,[34,50,41,32]],["escritura",9.51,0.94,9,[16,14,41,28,30,19,38,39,26]],["code",9.51,0.0,3,[54,55,56]],["religioso",9.32,1.0,6,[24,37,57,15,16,28]],["soberania",9.32,1.0,5,[18,14,16,21,20]],["cidade",9.32,0.13,5,[42,36,15,22,37]],["riqueza",9.12,1.0,2,[15,57]],["comando",9.12,1.0,2,[44,45]],["união",9.12,1.0,1,[17]],["treino",9.12,0.6,2,[46,42]],["lazer",9.12,0.0,4,[36,42,51,33]],["kernel",9.12,0.0,1,[43]],["oração",8.72,1.0,6,[15,14,16,22,19,18]],["crente",8.72,1.0,5,[17,14,26,21,27]],["paulo",8.72,1.0,3,[17,16,24]],["terminal",8.72,0.64,4,[45,55,44,58]],["arquivo",8.72,0.96,2,[45,59]],["sucesso",8.52,1.0,1,[24]],["soli",8.31,1.0,6,[31,14,18,23,21,17]],["gloria",8.31,1.0,6,[31,14,18,23,21,17]],["perspectiva",8.31,1.0,4,[28,16,30,20]],["confiança",8.31,1.0,4,[19,18,21,16]],["igreja",8.1,1.0,11,[57,24,16,37,34,30,50,28,17,26,14]],["versão",8.1,0.36,5,[43,40,38,39,49]],["mundo",8.1,0.8,10,[16,43,15,21,14,24,45,20,19,60]],["santidade",8.1,1.0,5,[17,16,20,24,14]],["sede",8.1,1.0,2,[16,15]],["resumo",7.89,0.79,7,[28,30,20,61,57,21,46]],["versículo",7.89,1.0,6,[17,25,16,19,24,53]],["praça",7.89,0.04,3,[42,36,35]],["século",7.68,1.0,3,[57,32,17]],["verdadeiro",7.68,1.0,3,[24,30,14]],["comer",7.68,1.0,2,[15,22]],["explicação",7.68,1.0,3,[45,21,17]],["morte",7.68,1.0,4,[17,30,28,23]],["inglaterra",7.46,1.0,2,[57,32]],["estabilidade",7.46,1.0,2,[19,57]],["teologia",7.46,1.0,6,[16,14,17,20,27,32]],["administração",7.46,0.09,3,[33,14,20]],["interpretação",7.46,0.95,4,[17,28,30,49]],["culto",7.24,1.0,5,[14,30,28,24,16]],["autores",7.24,1.0,5,[14,17,18,16,28]],["fundamento",7.24,1.0,6,[17,14,28,16,30,18]],["registro",7.24,0.38,2,[52,53]],["calvino",7.01,1.0,6,[17,14,24,21,20,18]],["ordem",7.01,1.0,6,[16,53,21,29,28,17]],["fonte",7.01,0.5,5,[17,49,42,16,58]],["regra",7.01,1.0,2,[31,23]],["área",7.01,0.0,6,[52,33,36,42,47,49]],["gerador",7.01,0.0,2,[61,59]],["relação",6.78,1.0,3,[17,23,57]],["estudar",6.78,1.0,5,[23,17,57,16,26]],["adorado",6.78,1.0,2,[14,24]],["princípio",6.78,1.0,4,[14,28,37,30]],["palavra",6.78,0.84,10,[14,16,60,22,17,24,18,26,15,45]],["acesso",6.78,0.05,6,[47,56,33,14,36,42]],["coração",6.78,0.89,8,[15,14,24,17,16,22,36,42]],["capítulo",6.78,0.84,6,[17,52,14,22,15,53]],["aplicações",6.78,0.89,4,[17,14,18,49]],["corpo",6.78,0.84,9,[15,17,16,42,27,46,26,33,14]],["salvação",6.78,1.0,5,[21,17,16,18,26]],["isaías",6.78,1.0,3,[22,20,19]],["orla",6.78,0.0,2,[42,36]],["running",6.78,0.0,2,[42,36]],["atuais",6.55,0.72,3,[14,17,47]],["trail",6.55,0.0,2,[42,47]],["leitura",6.31,0.47,6,[41,17,14,53,55,21]],["obras",6.31,1.0,7,[16,14,21,20,17,24,27]],["obediência",6.31,1.0,4,[17,16,14,24]],["reino",6.31,1.0,3,[15,16,14]],["alerta",6.31,0.88,2,[35,49]],["coríntios",6.31,1.0,3,[25,28,30]],["ressurreição",6.31,1.0,3,[17,28,30]],["conclusão",6.31,1.0,4,[30,21,28,16]],["salmo",6.31,1.0,4,[23,20,14,18]],["mapa",6.31,0.53,3,[23,36,42]],["teológico",6.06,1.0,4,[14,21,30,16]],["vontade",6.06,1.0,7,[15,16,21,17,18,14,27]],["elemento",6.06,1.0,3,[14,24,28]],["espiritual",6.06,1.0,5,[24,25,16,35,17]],["agosto",6.06,0.12,2,[43,24]],["tribunal",6.06,1.0,3,[15,20,27]],["trinta",6.06,1.0,2,[16,29]],["publicações",6.06,0.0,2,[47,56]]],"stats":{"projetos":89,"palavras":3528}};
+
+(function(){
+  const cloud = document.getElementById('cloud');
+  const panel = document.getElementById('panel');
+  const rankEl = document.getElementById('rank');
+  const P = DATA.projects, W = DATA.words;
+  const groupOf = r => r > 0.66 ? 'cris' : (r < 0.34 ? 'tec' : 'mix');
+  const fmt = n => n.toLocaleString('pt-BR');
+
+  document.getElementById('sProj').textContent = fmt(DATA.stats.projetos);
+  document.getElementById('sTerm').textContent = fmt(DATA.stats.palavras);
+
+  const active = {cris:true, tec:true, mix:true};
+  let seed = 7, selected = null, lastW = 0;
+
+  function rng(s){ // mulberry32
+    return function(){ s |= 0; s = s + 0x6D2B79F5 | 0;
+      let t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+
+  function overlaps(a, list){
+    for (let i = 0; i < list.length; i++){
+      const b = list[i];
+      if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) return true;
+    }
+    return false;
+  }
+
+  function layout(){
+    const width = cloud.clientWidth;
+    lastW = width;
+    const small = width < 520, mid = width < 900;
+    const count = small ? 58 : (mid ? 88 : 115);
+    const words = W.slice(0, count);
+    const rand = rng(seed);
+
+    let height = small ? Math.max(520, width * 1.55) : width * (mid ? 0.78 : 0.66);
+    let scale = 1, placedAll = null;
+
+    for (let attempt = 0; attempt < 9; attempt++){
+      cloud.style.height = height + 'px';
+      cloud.innerHTML = '';
+      const maxS = words[1][1] * 1.08, minS = words[words.length - 1][1];
+      const fMax = Math.min(width / (small ? 5.2 : 8.2), small ? 52 : 78) * scale;
+      const fMin = (small ? 12 : 12.5) * Math.max(scale, .85);
+      const placed = [], items = [];
+      let failed = 0;
+      const cx = width / 2, cy = height / 2;
+      const aspect = width / height;
+
+      words.forEach((w, i) => {
+        const norm = Math.min(1, maxS === minS ? 1 : (w[1] - minS) / (maxS - minS));
+        const fs = fMin + Math.pow(norm, 0.75) * (fMax - fMin);
+        const rot = !small && i > 3 && rand() < 0.2;
+        const btn = document.createElement('button');
+        const g = groupOf(w[2]);
+        btn.className = 'w ' + g + (rand() < 0.35 ? ' alt' : '');
+        btn.type = 'button';
+        btn.dataset.i = i;
+        btn.dataset.g = g;
+        btn.title = w[0] + ' — ' + w[3] + (w[3] === 1 ? ' projeto' : ' projetos');
+        const t = document.createElement('span');
+        t.className = 't';
+        t.textContent = w[0];
+        t.style.fontSize = fs.toFixed(1) + 'px';
+        t.style.setProperty('--d', (-(rand() * 6)).toFixed(2) + 's');
+        t.style.setProperty('--fy', ((rand() > .5 ? -1 : 1) * (2 + rand() * 3)).toFixed(1) + 'px');
+        btn.appendChild(t);
+        cloud.appendChild(btn);
+
+        const bw = btn.offsetWidth, bh = btn.offsetHeight;
+        const rw = rot ? bh : bw, rh = rot ? bw : bh;
+        const pad = 5;
+        let ok = false, x = 0, y = 0;
+        const start = rand() * Math.PI * 2;
+        for (let s = 0; s < 3600; s++){
+          const ang = start + s * 0.25;
+          const rad = s * 0.26;
+          const px = cx + rad * Math.cos(ang) * Math.max(aspect, 1) - rw / 2;
+          const py = cy + rad * Math.sin(ang) - rh / 2;
+          if (px < 4 || py < 4 || px + rw > width - 4 || py + rh > height - 4) continue;
+          const r = {x: px - pad, y: py - pad, w: rw + pad * 2, h: rh + pad * 2};
+          if (!overlaps(r, placed)){ placed.push(r); x = px; y = py; ok = true; break; }
+        }
+        if (!ok){ failed++; btn.remove(); return; }
+        // posiciona o botão (caixa não rotacionada centralizada no retângulo)
+        btn.style.left = (x + rw / 2 - bw / 2) + 'px';
+        btn.style.top  = (y + rh / 2 - bh / 2) + 'px';
+        if (rot) btn.style.transform = 'rotate(-90deg)';
+        items.push(btn);
+      });
+
+      if (failed === 0 || attempt === 8){ placedAll = items; break; }
+      // não coube: aumenta altura primeiro, depois reduz fontes
+      if (attempt % 2 === 0) height *= 1.12; else scale *= 0.92;
+    }
+
+    document.getElementById('sShow').textContent = placedAll.length;
+    // entrada escalonada
+    placedAll.forEach((el, k) => setTimeout(() => el.classList.add('in'), 25 * k));
+    applyFilter();
+    if (selected !== null) markSelected();
+  }
+
+  function applyFilter(){
+    cloud.querySelectorAll('.w').forEach(el => el.classList.toggle('dim', !active[el.dataset.g]));
+  }
+
+  function markSelected(){
+    cloud.classList.toggle('has-sel', selected !== null);
+    cloud.querySelectorAll('.w').forEach(el => el.classList.toggle('sel', +el.dataset.i === selected));
+  }
+
+  function showPanel(i){
+    const w = W[i];
+    const g = groupOf(w[2]);
+    const label = {cris:'Cristão / Teologia', tec:'Tecnologia / Apps', mix:'Misto'}[g];
+    const list = w[4].map(id => P[id]);
+    panel.innerHTML =
+      '<i class="c1"></i><i class="c2"></i>' +
+      '<div class="k">termo selecionado · ' + label + '</div>' +
+      '<h2></h2>' +
+      '<div class="meta">' + w[3] + (w[3] === 1 ? ' projeto contém' : ' projetos contêm') + ' este termo' +
+        (w[4].length < w[3] ? ' · exibindo os ' + w[4].length + ' mais relevantes' : '') + '</div>' +
+      '<ul></ul>';
+    panel.querySelector('h2').textContent = w[0];
+    const ul = panel.querySelector('ul');
+    list.forEach(p => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = p[1]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = p[0];
+      const e = document.createElement('em'); e.textContent = p[2] === 'repocristao' ? 'cristao' : 'replit';
+      a.append(n, e); li.appendChild(a); ul.appendChild(li);
+    });
+  }
+
+  function select(i, scroll){
+    selected = (selected === i) ? null : i;
+    if (selected === null){ resetPanel(); } else { showPanel(selected); }
+    markSelected();
+    if (selected !== null && scroll && window.matchMedia('(max-width:880px)').matches){
+      panel.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }
+
+  function resetPanel(){
+    panel.innerHTML =
+      '<i class="c1"></i><i class="c2"></i>' +
+      '<div class="k">detalhes</div>' +
+      '<h2>—</h2>' +
+      '<p class="hint">Toque ou clique em uma palavra para ver os projetos que a contêm.<span class="blink"></span></p>';
+  }
+
+  cloud.addEventListener('click', e => {
+    const b = e.target.closest('.w');
+    if (b) select(+b.dataset.i, true);
+  });
+
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    const g = c.dataset.g;
+    active[g] = !active[g];
+    c.setAttribute('aria-pressed', active[g]);
+    applyFilter();
+  }));
+
+  document.getElementById('shuffle').addEventListener('click', () => {
+    seed = (seed * 31 + 17) % 100000;
+    layout();
+  });
+
+  // top 10
+  W.slice(0, 10).forEach((w, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<b>' + (k + 1) + '</b>';
+    b.append(w[0]);
+    b.addEventListener('click', () => { selected = null; select(k, true); });
+    rankEl.appendChild(b);
+  });
+
+  resetPanel();
+  layout();
+
+  let tmr;
+  window.addEventListener('resize', () => {
+    clearTimeout(tmr);
+    tmr = setTimeout(() => { if (Math.abs(cloud.clientWidth - lastW) > 8) layout(); }, 220);
+  });
+})();
+</script>
+</body>
+</html>
