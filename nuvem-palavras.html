@@ -160,19 +160,21 @@
     opacity:0;
     transition:opacity .5s ease, filter .25s ease;
     -webkit-tap-highlight-color:transparent;
+    will-change:transform;
   }
   .w.in{opacity:1;}
+  #cloud{user-select:none;-webkit-user-select:none;}
+  #cloud.sphere{cursor:grab;touch-action:pan-y;}
+  #cloud.sphere.drag{cursor:grabbing;}
+  #cloud.sphere .w{cursor:pointer;}
   .w .t{
     display:block;
     font-weight:700;
     letter-spacing:-0.02em;
     line-height:1;
     white-space:nowrap;
-    animation:float 6s ease-in-out infinite;
-    animation-delay:var(--d,0s);
     transition:transform .2s ease, text-shadow .2s ease, color .2s ease;
   }
-  @keyframes float{50%{transform:translateY(var(--fy,-3px));}}
   .w.cris .t{color:var(--mint);text-shadow:0 0 14px rgba(79,227,176,0.45);}
   .w.tec  .t{color:var(--cyan);text-shadow:0 0 14px rgba(92,200,255,0.45);}
   .w.mix  .t{color:#e9f4ff;text-shadow:0 0 14px rgba(233,244,255,0.4);}
@@ -181,13 +183,11 @@
     transform:scale(1.12);
     color:#fff;
     text-shadow:0 0 6px #fff,0 0 22px currentColor;
-    animation-play-state:paused;
   }
   .w:focus-visible{outline:1px dashed #fff;outline-offset:4px;}
   .w.sel .t{
     color:#fff;
     text-shadow:0 0 6px #fff,0 0 26px var(--mint);
-    animation-play-state:paused;
   }
   .w.sel::after{
     content:"";position:absolute;inset:-5px -8px;
@@ -247,7 +247,7 @@
     .stat{min-width:84px;padding:7px 11px;}
   }
   @media (prefers-reduced-motion:reduce){
-    .w .t,.blink,body::after,.sys i{animation:none;}
+    .blink,body::after,.sys i{animation:none;}
     .w{transition:none;}
   }
 </style>
@@ -272,6 +272,8 @@
     <button class="chip sw-tec" data-g="tec" aria-pressed="true"><span class="sw"></span>Tecnologia / Apps</button>
     <button class="chip sw-mix" data-g="mix" aria-pressed="true"><span class="sw"></span>Misto</button>
     <span class="spacer"></span>
+    <button class="btn" id="pause" type="button" aria-pressed="false">⏸ pausar</button>
+    <button class="btn" id="mode" type="button">◍ esfera 3D</button>
     <button class="btn" id="shuffle" type="button">⟳ reorganizar</button>
     <a class="btn" href="projetos-github.html">← projetos</a>
   </div>
@@ -304,6 +306,8 @@ const DATA = {"projects":[["153_anos_pipr_levando","https://alexkurumin.github.i
   const cloud = document.getElementById('cloud');
   const panel = document.getElementById('panel');
   const rankEl = document.getElementById('rank');
+  const btnMode = document.getElementById('mode');
+  const btnPause = document.getElementById('pause');
   const P = DATA.projects, W = DATA.words;
   const groupOf = r => r > 0.66 ? 'cris' : (r < 0.34 ? 'tec' : 'mix');
   const fmt = n => n.toLocaleString('pt-BR');
@@ -312,21 +316,43 @@ const DATA = {"projects":[["153_anos_pipr_levando","https://alexkurumin.github.i
   document.getElementById('sTerm').textContent = fmt(DATA.stats.palavras);
 
   const active = {cris:true, tec:true, mix:true};
-  let seed = 7, selected = null, lastW = 0;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mode = 'float', paused = reduce, seed = 7, selected = null, lastW = 0;
+  let nodes = [], T = 0, speed = 1, hoverWord = false, dragging = false, dragMoved = 0;
+  let rotX = 0.28, rotY = 0, velY = 0.32, sphere = {R:0, cx:0, cy:0, n:0};
+  const ptr = {x:-9999, y:-9999};
 
-  function rng(s){ // mulberry32
+  if (reduce){ btnPause.textContent = '▶ mover'; btnPause.setAttribute('aria-pressed','true'); }
+
+  function rng(s){
     return function(){ s |= 0; s = s + 0x6D2B79F5 | 0;
       let t = Math.imul(s ^ s >>> 15, 1 | s);
       t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
       return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
-
   function overlaps(a, list){
     for (let i = 0; i < list.length; i++){
       const b = list[i];
       if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) return true;
     }
     return false;
+  }
+
+  function makeBtn(w, i, fs, rand){
+    const g = groupOf(w[2]);
+    const btn = document.createElement('button');
+    btn.className = 'w ' + g + (rand() < 0.35 ? ' alt' : '');
+    btn.type = 'button';
+    btn.dataset.i = i;
+    btn.dataset.g = g;
+    btn.title = w[0] + ' — ' + w[3] + (w[3] === 1 ? ' projeto' : ' projetos');
+    const t = document.createElement('span');
+    t.className = 't';
+    t.textContent = w[0];
+    t.style.fontSize = fs.toFixed(1) + 'px';
+    btn.appendChild(t);
+    cloud.appendChild(btn);
+    return btn;
   }
 
   function layout(){
@@ -336,84 +362,151 @@ const DATA = {"projects":[["153_anos_pipr_levando","https://alexkurumin.github.i
     const count = small ? 58 : (mid ? 88 : 115);
     const words = W.slice(0, count);
     const rand = rng(seed);
+    cloud.classList.toggle('sphere', mode === 'sphere');
+    nodes = [];
 
     let height = small ? Math.max(520, width * 1.55) : width * (mid ? 0.78 : 0.66);
-    let scale = 1, placedAll = null;
+    if (mode === 'sphere') height = small ? Math.max(440, width * 1.25) : Math.min(width * 0.7, 640);
+    let scale = 1, built = null;
 
     for (let attempt = 0; attempt < 9; attempt++){
       cloud.style.height = height + 'px';
       cloud.innerHTML = '';
+      nodes = [];
       const maxS = words[1][1] * 1.08, minS = words[words.length - 1][1];
-      const fMax = Math.min(width / (small ? 5.2 : 8.2), small ? 52 : 78) * scale;
-      const fMin = (small ? 12 : 12.5) * Math.max(scale, .85);
-      const placed = [], items = [];
+      const sphereMode = mode === 'sphere';
+      const fMax = (sphereMode ? 0.62 : 1) * Math.min(width / (small ? 5.2 : 8.2), small ? 52 : 78) * scale;
+      const fMin = (sphereMode ? 11 : 12.5) * Math.max(scale, .85);
+      const cx = width / 2, cy = height / 2, aspect = Math.max(width / height, 1);
+      const placed = [];
       let failed = 0;
-      const cx = width / 2, cy = height / 2;
-      const aspect = width / height;
+
+      // ordem sobre a esfera embaralhada pela semente
+      const order = words.map((_, i) => i);
+      if (sphereMode) for (let i = order.length - 1; i > 0; i--){ const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      sphere = {R: Math.min(width, height) * 0.5 * (small ? 0.78 : 0.8), cx: cx, cy: cy, n: words.length};
 
       words.forEach((w, i) => {
-        const norm = Math.min(1, maxS === minS ? 1 : (w[1] - minS) / (maxS - minS));
-        const fs = fMin + Math.pow(norm, 0.75) * (fMax - fMin);
-        const rot = !small && i > 3 && rand() < 0.2;
-        const btn = document.createElement('button');
-        const g = groupOf(w[2]);
-        btn.className = 'w ' + g + (rand() < 0.35 ? ' alt' : '');
-        btn.type = 'button';
-        btn.dataset.i = i;
-        btn.dataset.g = g;
-        btn.title = w[0] + ' — ' + w[3] + (w[3] === 1 ? ' projeto' : ' projetos');
-        const t = document.createElement('span');
-        t.className = 't';
-        t.textContent = w[0];
-        t.style.fontSize = fs.toFixed(1) + 'px';
-        t.style.setProperty('--d', (-(rand() * 6)).toFixed(2) + 's');
-        t.style.setProperty('--fy', ((rand() > .5 ? -1 : 1) * (2 + rand() * 3)).toFixed(1) + 'px');
-        btn.appendChild(t);
-        cloud.appendChild(btn);
-
+        const norm = Math.min(1, (w[1] - minS) / (maxS - minS));
+        const fs = fMin + Math.pow(Math.max(norm, 0), 0.75) * (fMax - fMin);
+        const btn = makeBtn(w, i, fs, rand);
         const bw = btn.offsetWidth, bh = btn.offsetHeight;
+        const node = {el: btn, bw, bh, bx: 0, by: 0, rot: false, i,
+          ph1: rand() * 6.28, ph2: rand() * 6.28, sp1: .35 + rand() * .5, sp2: .3 + rand() * .5,
+          amp: 3 + rand() * 3.5, ox: 0, oy: 0, op: 1};
+
+        if (sphereMode){
+          const k = order.indexOf(i);
+          const phi = Math.acos(1 - 2 * (k + 0.5) / words.length);
+          const th = Math.PI * (1 + Math.sqrt(5)) * (k + 0.5);
+          node.px = Math.sin(phi) * Math.cos(th);
+          node.py = Math.cos(phi);
+          node.pz = Math.sin(phi) * Math.sin(th);
+          btn.style.left = '0px'; btn.style.top = '0px';
+          nodes.push(node);
+          return;
+        }
+
+        const rot = !small && i > 3 && rand() < 0.2;
         const rw = rot ? bh : bw, rh = rot ? bw : bh;
-        const pad = 5;
+        const pad = 9;
         let ok = false, x = 0, y = 0;
         const start = rand() * Math.PI * 2;
         for (let s = 0; s < 3600; s++){
           const ang = start + s * 0.25;
           const rad = s * 0.26;
-          const px = cx + rad * Math.cos(ang) * Math.max(aspect, 1) - rw / 2;
+          const px = cx + rad * Math.cos(ang) * aspect - rw / 2;
           const py = cy + rad * Math.sin(ang) - rh / 2;
-          if (px < 4 || py < 4 || px + rw > width - 4 || py + rh > height - 4) continue;
+          if (px < 6 || py < 6 || px + rw > width - 6 || py + rh > height - 6) continue;
           const r = {x: px - pad, y: py - pad, w: rw + pad * 2, h: rh + pad * 2};
           if (!overlaps(r, placed)){ placed.push(r); x = px; y = py; ok = true; break; }
         }
         if (!ok){ failed++; btn.remove(); return; }
-        // posiciona o botão (caixa não rotacionada centralizada no retângulo)
-        btn.style.left = (x + rw / 2 - bw / 2) + 'px';
-        btn.style.top  = (y + rh / 2 - bh / 2) + 'px';
-        if (rot) btn.style.transform = 'rotate(-90deg)';
-        items.push(btn);
+        node.rot = rot;
+        node.bx = x + rw / 2 - bw / 2;
+        node.by = y + rh / 2 - bh / 2;
+        btn.style.left = node.bx + 'px';
+        btn.style.top = node.by + 'px';
+        nodes.push(node);
       });
 
-      if (failed === 0 || attempt === 8){ placedAll = items; break; }
-      // não coube: aumenta altura primeiro, depois reduz fontes
+      if (failed === 0 || attempt === 8 || mode === 'sphere'){ built = nodes; break; }
       if (attempt % 2 === 0) height *= 1.12; else scale *= 0.92;
     }
 
-    document.getElementById('sShow').textContent = placedAll.length;
-    // entrada escalonada
-    placedAll.forEach((el, k) => setTimeout(() => el.classList.add('in'), 25 * k));
+    document.getElementById('sShow').textContent = built.length;
+    tick(0);
+    built.forEach((n, k) => setTimeout(() => n.el.classList.add('in'), 25 * k));
     applyFilter();
-    if (selected !== null) markSelected();
+    markSelected();
+  }
+
+  /* ---------- animação ---------- */
+  function tick(dt){
+    const tf = speed;
+    T += dt * tf;
+    if (mode === 'float'){
+      for (const n of nodes){
+        const dx = n.amp * Math.sin(T * n.sp1 * 2 + n.ph1) + n.amp * .45 * Math.sin(T * n.sp2 * 3.1 + n.ph2);
+        const dy = n.amp * Math.cos(T * n.sp2 * 2 + n.ph2) + n.amp * .45 * Math.cos(T * n.sp1 * 3.3 + n.ph1);
+        // afasta do cursor
+        const mx = n.bx + n.bw / 2 + dx, my = n.by + n.bh / 2 + dy;
+        const vx = mx - ptr.x, vy = my - ptr.y, d = Math.hypot(vx, vy), R = 130;
+        let tx = 0, ty = 0;
+        if (d < R && d > 0.1){ const f = Math.pow(1 - d / R, 2) * 18; tx = vx / d * f; ty = vy / d * f; }
+        const k = Math.min(1, dt * 7);
+        n.ox += (tx - n.ox) * k; n.oy += (ty - n.oy) * k;
+        n.el.style.transform = 'translate(' + (dx + n.ox).toFixed(2) + 'px,' + (dy + n.oy).toFixed(2) + 'px)' + (n.rot ? ' rotate(-90deg)' : '');
+      }
+    } else {
+      if (!dragging){ rotY += velY * dt * tf; velY += (0.32 - velY) * Math.min(1, dt * 1.5); }
+      const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
+      const hasSel = selected !== null;
+      for (const n of nodes){
+        const x1 = n.px * cY + n.pz * sY;
+        const z1 = -n.px * sY + n.pz * cY;
+        const y1 = n.py * cX - z1 * sX;
+        const z2 = n.py * sX + z1 * cX;
+        const s = 3 / (3 - z2);
+        const x = sphere.cx + x1 * sphere.R * s - n.bw / 2;
+        const y = sphere.cy + y1 * sphere.R * s - n.bh / 2;
+        const depth = (z2 + 1) / 2;
+        n.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+        n.el.style.zIndex = Math.round(depth * 100);
+        if (n.el.classList.contains('in')){
+          const o = (0.28 + 0.72 * depth) * (hasSel && +n.el.dataset.i !== selected ? 0.6 : 1);
+          n.el.style.opacity = o.toFixed(2);
+        }
+      }
+    }
+  }
+
+  let last = performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    const target = (hoverWord || dragging) ? 0.12 : 1;
+    speed += (target - speed) * Math.min(1, dt * 6);
+    if (!paused) tick(dt);
   }
 
   function applyFilter(){
-    cloud.querySelectorAll('.w').forEach(el => el.classList.toggle('dim', !active[el.dataset.g]));
+    cloud.querySelectorAll('.w').forEach(el => {
+      const off = !active[el.dataset.g];
+      el.classList.toggle('dim', off);
+      if (!off && mode === 'sphere') el.style.opacity = '';
+    });
+    if (paused) tick(0);
   }
 
   function markSelected(){
-    cloud.classList.toggle('has-sel', selected !== null);
+    cloud.classList.toggle('has-sel', selected !== null && mode === 'float');
     cloud.querySelectorAll('.w').forEach(el => el.classList.toggle('sel', +el.dataset.i === selected));
+    if (paused) tick(0);
   }
 
+  /* ---------- painel ---------- */
   function showPanel(i){
     const w = W[i];
     const g = groupOf(w[2]);
@@ -437,7 +530,13 @@ const DATA = {"projects":[["153_anos_pipr_levando","https://alexkurumin.github.i
       a.append(n, e); li.appendChild(a); ul.appendChild(li);
     });
   }
-
+  function resetPanel(){
+    panel.innerHTML =
+      '<i class="c1"></i><i class="c2"></i>' +
+      '<div class="k">detalhes</div>' +
+      '<h2>—</h2>' +
+      '<p class="hint">Toque ou clique em uma palavra para ver os projetos que a contêm.<span class="blink"></span></p>';
+  }
   function select(i, scroll){
     selected = (selected === i) ? null : i;
     if (selected === null){ resetPanel(); } else { showPanel(selected); }
@@ -447,18 +546,41 @@ const DATA = {"projects":[["153_anos_pipr_levando","https://alexkurumin.github.i
     }
   }
 
-  function resetPanel(){
-    panel.innerHTML =
-      '<i class="c1"></i><i class="c2"></i>' +
-      '<div class="k">detalhes</div>' +
-      '<h2>—</h2>' +
-      '<p class="hint">Toque ou clique em uma palavra para ver os projetos que a contêm.<span class="blink"></span></p>';
-  }
-
+  /* ---------- eventos ---------- */
   cloud.addEventListener('click', e => {
+    if (dragMoved > 6) return;
     const b = e.target.closest('.w');
     if (b) select(+b.dataset.i, true);
   });
+
+  cloud.addEventListener('pointermove', e => {
+    const r = cloud.getBoundingClientRect();
+    ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top;
+    if (dragging && mode === 'sphere'){
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.x = e.clientX; drag.y = e.clientY;
+      dragMoved += Math.abs(dx) + Math.abs(dy);
+      rotY += dx * 0.008;
+      rotX = Math.max(-1.3, Math.min(1.3, rotX + dy * 0.008));
+      velY = Math.max(-3, Math.min(3, dx * 0.008 / Math.max(0.008, (performance.now() - drag.t) / 1000)));
+      drag.t = performance.now();
+      if (paused) tick(0);
+    }
+  });
+  const drag = {x:0, y:0, t:0};
+  cloud.addEventListener('pointerdown', e => {
+    if (mode !== 'sphere') return;
+    dragging = true; dragMoved = 0;
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = performance.now();
+    cloud.classList.add('drag');
+  });
+  window.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false; cloud.classList.remove('drag');
+    setTimeout(() => dragMoved = 0, 0);
+  });
+  cloud.addEventListener('pointerleave', () => { ptr.x = ptr.y = -9999; hoverWord = false; });
+  cloud.addEventListener('pointerover', e => { hoverWord = !!e.target.closest('.w'); });
 
   document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
     const g = c.dataset.g;
@@ -471,8 +593,17 @@ const DATA = {"projects":[["153_anos_pipr_levando","https://alexkurumin.github.i
     seed = (seed * 31 + 17) % 100000;
     layout();
   });
+  btnMode.addEventListener('click', () => {
+    mode = mode === 'float' ? 'sphere' : 'float';
+    btnMode.textContent = mode === 'float' ? '◍ esfera 3D' : '▦ nuvem plana';
+    layout();
+  });
+  btnPause.addEventListener('click', () => {
+    paused = !paused;
+    btnPause.textContent = paused ? '▶ mover' : '⏸ pausar';
+    btnPause.setAttribute('aria-pressed', paused);
+  });
 
-  // top 10
   W.slice(0, 10).forEach((w, k) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -484,6 +615,7 @@ const DATA = {"projects":[["153_anos_pipr_levando","https://alexkurumin.github.i
 
   resetPanel();
   layout();
+  requestAnimationFrame(frame);
 
   let tmr;
   window.addEventListener('resize', () => {
